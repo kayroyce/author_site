@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Order #{{ order.id }} - Details{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'payments:order_history' %}">My Orders</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Order #{{ order.id }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="mb-3">Order #{{ order.id }}</h1>
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Order Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Order Date:</strong> {{ order.created_at|date:"F j, Y, g:i a" }}</p>
+                            <p><strong>Order Status:</strong> 
+                                <span class="badge 
+                                    {% if order.status == 'COMPLETED' %}bg-success
+                                    {% elif order.status == 'PROCESSING' %}bg-info
+                                    {% elif order.status == 'PENDING' %}bg-warning
+                                    {% elif order.status == 'CANCELLED' %}bg-danger
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </p>
+                            <p><strong>Payment Method:</strong> {{ order.get_payment_method_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Subtotal:</strong> {{ order.subtotal|currency }}</p>
+                            <p><strong>Shipping:</strong> {{ order.shipping_cost|currency }}</p>
+                            <p><strong>Tax:</strong> {{ order.tax|currency }}</p>
+                            <p><strong>Total:</strong> <span class="text-primary fw-bold">{{ order.total_amount|currency }}</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Shipping Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>{{ order.first_name }} {{ order.last_name }}</strong></p>
+                            <p>{{ order.shipping_address }}</p>
+                            {% if order.shipping_address2 %}<p>{{ order.shipping_address2 }}</p>{% endif %}
+                            <p>{{ order.shipping_city }}, {{ order.shipping_state }} {{ order.shipping_zip }}</p>
+                            <p>{{ order.shipping_country }}</p>
+                            <p><strong>Phone:</strong> {{ order.phone }}</p>
+                            <p><strong>Email:</strong> {{ order.email }}</p>
+                            <p><strong>Shipping Method:</strong> {{ order.get_shipping_method_display }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Payment Information</h5>
+                        </div>
+                        <div class="card-body">
+                            {% for payment in order.payments.all %}
+                                <p><strong>Payment Status:</strong> 
+                                    <span class="badge 
+                                        {% if payment.status == 'COMPLETED' %}bg-success
+                                        {% elif payment.status == 'PENDING' %}bg-warning
+                                        {% elif payment.status == 'FAILED' %}bg-danger
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ payment.get_status_display }}
+                                    </span>
+                                </p>
+                                <p><strong>Payment Date:</strong> {{ payment.created_at|date:"F j, Y, g:i a" }}</p>
+                                <p><strong>Payment Method:</strong> {{ payment.get_payment_method_display }}</p>
+                                {% if payment.transaction_id %}
+                                    <p><strong>Transaction ID:</strong> {{ payment.transaction_id }}</p>
+                                {% endif %}
+                                {% if payment.paystack_reference %}
+                                    <p><strong>Paystack Reference:</strong> {{ payment.paystack_reference }}</p>
+                                {% endif %}
+                                {% if payment.ussd_code %}
+                                    <p><strong>USSD Code:</strong> {{ payment.ussd_code }}</p>
+                                {% endif %}
+                            {% empty %}
+                                <p>No payment information available.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-borderless">
+                            <tbody>
+                                <tr>
+                                    <td>Subtotal</td>
+                                    <td class="text-end">{{ order.subtotal|currency }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Shipping</td>
+                                    <td class="text-end">{{ order.shipping_cost|currency }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Tax</td>
+                                    <td class="text-end">{{ order.tax|currency }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Total</td>
+                                    <td class="text-end fw-bold">{{ order.total_amount|currency }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            {% if order.shipments.exists %}
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Shipment Information</h5>
+                </div>
+                <div class="card-body">
+                    {% for shipment in order.shipments.all %}
+                        <p><strong>Tracking Number:</strong> {{ shipment.tracking_number }}</p>
+                        <p><strong>Carrier:</strong> {{ shipment.carrier }}</p>
+                        <p><strong>Status:</strong> 
+                            <span class="badge 
+                                {% if shipment.status == 'DELIVERED' %}bg-success
+                                {% elif shipment.status == 'SHIPPED' %}bg-info
+                                {% elif shipment.status == 'PROCESSING' %}bg-warning
+                                {% else %}bg-secondary{% endif %}">
+                                {{ shipment.get_status_display }}
+                            </span>
+                        </p>
+                        {% if shipment.tracking_url %}
+                            <a href="{{ shipment.tracking_url }}" target="_blank" class="btn btn-sm btn-outline-primary">Track Shipment</a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="d-grid gap-2">
+                <a href="{% url 'payments:order_history' %}" class="btn btn-outline-primary">Back to My Orders</a>
+                {% if order.status == 'PENDING' or order.status == 'PROCESSING' %}
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#cancelOrderModal">
+                        Cancel Order
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Order Items</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        {% if item.book.cover %}
+                                            <img src="{{ item.book.cover.url }}" alt="{{ item.book.title }}" class="img-thumbnail" style="width: 60px;">
+                                        {% else %}
+                                            <img src="{% static 'images/book-placeholder.png' %}" alt="Book cover placeholder" class="img-thumbnail" style="width: 60px;">
+                                        {% endif %}
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="mb-0">{{ item.book.title }}</h6>
+                                        <small class="text-muted">{{ item.book.author }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ item.price|currency }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td class="text-end">{{ item.get_total|currency }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if order.status == 'PENDING' or order.status == 'PROCESSING' %}
+<!-- Cancel Order Modal -->
+<div class="modal fade" id="cancelOrderModal" tabindex="-1" aria-labelledby="cancelOrderModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelOrderModalLabel">Cancel Order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel this order? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <form action="{% url 'payments:cancel_order' order.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Cancel Order</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

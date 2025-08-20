@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Make a Donation - Support Our Ministry{% endblock %}
+
+{% block extra_css %}
+<style>
+    .donation-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+    
+    .donation-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .donation-header h1 {
+        font-size: 2.5rem;
+        color: #333;
+        margin-bottom: 1rem;
+    }
+    
+    .donation-header p {
+        font-size: 1.1rem;
+        color: #555;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    .donation-form {
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        padding: 2rem;
+    }
+    
+    .form-section {
+        margin-bottom: 2rem;
+    }
+    
+    .form-section h3 {
+        font-size: 1.3rem;
+        margin-bottom: 1rem;
+        color: #333;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 0.5rem;
+    }
+    
+    .amount-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .amount-option {
+        flex: 1;
+        min-width: 100px;
+    }
+    
+    .amount-option input[type="radio"] {
+        display: none;
+    }
+    
+    .amount-option label {
+        display: block;
+        padding: 0.8rem;
+        text-align: center;
+        background-color: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: 600;
+    }
+    
+    .amount-option input[type="radio"]:checked + label {
+        background-color: #4a6741;
+        color: white;
+        border-color: #4a6741;
+    }
+    
+    .custom-amount {
+        margin-top: 1rem;
+    }
+    
+    .payment-methods {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .payment-method {
+        flex: 1;
+        min-width: 120px;
+    }
+    
+    .payment-method input[type="radio"] {
+        display: none;
+    }
+    
+    .payment-method label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .payment-method input[type="radio"]:checked + label {
+        background-color: #f8f9fa;
+        border-color: #4a6741;
+    }
+    
+    .payment-icon {
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .payment-details {
+        margin-top: 1.5rem;
+        padding: 1.5rem;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+    }
+    
+    .form-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .form-group {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.8rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 1rem;
+    }
+    
+    .btn-donate {
+        background-color: #4a6741;
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        border-radius: 5px;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 1rem;
+        transition: background-color 0.2s;
+    }
+    
+    .btn-donate:hover {
+        background-color: #3a5331;
+    }
+    
+    .card-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .card-number {
+        flex: 2;
+        min-width: 200px;
+    }
+    
+    .card-expiry, .card-cvc {
+        flex: 1;
+        min-width: 100px;
+    }
+    
+    .bank-details {
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 5px;
+        margin-bottom: 1rem;
+    }
+    
+    .bank-details p {
+        margin: 0.5rem 0;
+    }
+    
+    .bank-details strong {
+        color: #333;
+    }
+    
+    .ussd-code {
+        font-size: 1.2rem;
+        font-weight: bold;
+        text-align: center;
+        padding: 1rem;
+        background-color: #e9ecef;
+        border-radius: 5px;
+        margin: 1rem 0;
+    }
+    
+    .error-message {
+        color: #dc3545;
+        font-size: 0.9rem;
+        margin-top: 0.3rem;
+    }
+    
+    .frequency-options {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .frequency-option {
+        flex: 1;
+    }
+    
+    .frequency-option input[type="radio"] {
+        display: none;
+    }
+    
+    .frequency-option label {
+        display: block;
+        padding: 0.8rem;
+        text-align: center;
+        background-color: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .frequency-option input[type="radio"]:checked + label {
+        background-color: #4a6741;
+        color: white;
+        border-color: #4a6741;
+    }
+    
+    @media (max-width: 768px) {
+        .amount-option, .payment-method {
+            min-width: 45%;
+        }
+        
+        .form-group {
+            min-width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="donation-container">
+    <div class="donation-header">
+        <h1>Support Our Ministry</h1>
+        <p>Your generous donation helps us continue our mission of spreading God's word and supporting communities in need. Every contribution makes a difference.</p>
+    </div>
+    
+    <form class="donation-form" method="post" id="donationForm" action="{% url 'process_donation' %}">
+        {% csrf_token %}
+        
+        <div class="form-section">
+            <h3>Select Donation Amount</h3>
+            <div class="amount-options">
+                <div class="amount-option">
+                    <input type="radio" name="amount" id="amount25" value="25" required>
+                    <label for="amount25">$25</label>
+                </div>
+                <div class="amount-option">
+                    <input type="radio" name="amount" id="amount50" value="50">
+                    <label for="amount50">$50</label>
+                </div>
+                <div class="amount-option">
+                    <input type="radio" name="amount" id="amount100" value="100" checked>
+                    <label for="amount100">$100</label>
+                </div>
+                <div class="amount-option">
+                    <input type="radio" name="amount" id="amount250" value="250">
+                    <label for="amount250">$250</label>
+                </div>
+                <div class="amount-option">
+                    <input type="radio" name="amount" id="amount500" value="500">
+                    <label for="amount500">$500</label>
+                </div>
+                <div class="amount-option">
+                    <input type="radio" name="amount" id="amountCustom" value="custom">
+                    <label for="amountCustom">Custom</label>
+                </div>
+            </div>
+            
+            <div class="custom-amount" id="customAmountField" style="display: none;">
+                <div class="form-group">
+                    <label for="customAmount">Enter Amount:</label>
+                    <input type="number" class="form-control" id="customAmount" name="custom_amount" min="1" step="0.01" placeholder="Enter amount">
+                    <div class="error-message" id="customAmountError"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="currency">Currency:</label>
+                <select class="form-control" id="currency" name="currency">
+                    <option value="USD">US Dollar (USD)</option>
+                    <option value="NGN">Nigerian Naira (NGN)</option>
+                    <option value="GBP">British Pound (GBP)</option>
+                    <option value="EUR">Euro (EUR)</option>
+                </select>
+            </div>
+            
+            <div class="frequency-options">
+                <div class="frequency-option">
+                    <input type="radio" name="frequency" id="oneTime" value="one-time" checked>
+                    <label for="oneTime">One-time</label>
+                </div>
+                <div class="frequency-option">
+                    <input type="radio" name="frequency" id="monthly" value="monthly">
+                    <label for="monthly">Monthly</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-section">
+            <h3>Your Information</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="firstName">First Name:</label>
+                    <input type="text" class="form-control" id="firstName" name="first_name" required>
+                    <div class="error-message" id="firstNameError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Last Name:</label>
+                    <input type="text" class="form-control" id="lastName" name="last_name" required>
+                    <div class="error-message" id="lastNameError"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address:</label>
+                <input type="email" class="form-control" id="email" name="email" required>
+                <div class="error-message" id="emailError"></div>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="anonymous" name="is_anonymous">
+                    <label class="form-check-label" for="anonymous">Make my donation anonymous</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-section">
+            <h3>Payment Method</h3>
+            <div class="payment-methods">
+                <div class="payment-method">
+                    <input type="radio" name="payment_method" id="creditCard" value="card" checked>
+                    <label for="creditCard">
+                        <span class="payment-icon"><i class="fas fa-credit-card"></i></span>
+                        <span>Credit Card</span>

@@ -1,0 +1,651 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Outreach Media - {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-blue: #2563eb;
+        --secondary-blue: #1e40af;
+        --light-blue: #dbeafe;
+        --accent-orange: #f59e0b;
+        --text-gray: #374151;
+        --light-gray: #f9fafb;
+        --border-gray: #e5e7eb;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+        color: white;
+        padding: 4rem 0 3rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.08'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    }
+
+    .page-header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .filters-section {
+        background: white;
+        padding: 2rem 0;
+        border-bottom: 1px solid var(--border-gray);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .filters-form {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .filter-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-gray);
+    }
+
+    .filter-select {
+        padding: 0.75rem 1rem;
+        border: 2px solid var(--border-gray);
+        border-radius: 8px;
+        background: white;
+        color: var(--text-gray);
+        font-size: 0.95rem;
+        min-width: 150px;
+    }
+
+    .filter-select:focus {
+        outline: none;
+        border-color: var(--primary-blue);
+    }
+
+    .filter-button {
+        background: var(--primary-blue);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 1.5rem;
+    }
+
+    .filter-button:hover {
+        background: var(--secondary-blue);
+        transform: translateY(-2px);
+    }
+
+    .clear-filters {
+        background: transparent;
+        color: var(--text-gray);
+        border: 2px solid var(--border-gray);
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 1.5rem;
+        text-decoration: none;
+    }
+
+    .clear-filters:hover {
+        background: var(--light-gray);
+        text-decoration: none;
+        color: var(--text-gray);
+    }
+
+    .media-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+        padding: 3rem 0;
+    }
+
+    .media-item {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: 1px solid var(--border-gray);
+    }
+
+    .media-item:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .media-thumbnail {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        position: relative;
+    }
+
+    .media-placeholder {
+        width: 100%;
+        height: 250px;
+        background: var(--light-gray);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6b7280;
+        font-size: 3rem;
+    }
+
+    .media-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.8) 100%);
+        display: flex;
+        align-items: flex-end;
+        padding: 1.5rem;
+        color: white;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .media-item:hover .media-overlay {
+        opacity: 1;
+    }
+
+    .media-type-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 0.5rem;
+        border-radius: 50%;
+        font-size: 1rem;
+    }
+
+    .media-featured-badge {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        background: var(--accent-orange);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .media-info {
+        padding: 1.5rem;
+    }
+
+    .media-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-gray);
+        margin-bottom: 0.75rem;
+        line-height: 1.4;
+    }
+
+    .media-program {
+        color: var(--primary-blue);
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .media-meta {
+        display: grid;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: #6b7280;
+    }
+
+    .media-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .media-description {
+        color: #6b7280;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-top: 0.75rem;
+    }
+
+    .no-results {
+        text-align: center;
+        padding: 4rem 0;
+        color: #6b7280;
+    }
+
+    .no-results-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .results-count {
+        background: var(--light-blue);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        color: var(--primary-blue);
+        font-weight: 600;
+    }
+
+    .lightbox {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .lightbox.active {
+        display: flex;
+    }
+
+    .lightbox-content {
+        max-width: 90%;
+        max-height: 90%;
+        position: relative;
+    }
+
+    .lightbox-image {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .lightbox-video {
+        width: 80vw;
+        height: 45vw;
+        max-width: 1200px;
+        max-height: 675px;
+    }
+
+    .lightbox-close {
+        position: absolute;
+        top: -3rem;
+        right: 0;
+        background: none;
+        border: none;
+        color: white;
+        font-size: 2rem;
+        cursor: pointer;
+        transition: opacity 0.3s ease;
+    }
+
+    .lightbox-close:hover {
+        opacity: 0.7;
+    }
+
+    .lightbox-info {
+        position: absolute;
+        bottom: -4rem;
+        left: 0;
+        right: 0;
+        color: white;
+        text-align: center;
+    }
+
+    @media (max-width: 768px) {
+        .filters-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .filter-group {
+            width: 100%;
+        }
+        
+        .filter-select {
+            min-width: auto;
+            width: 100%;
+        }
+        
+        .media-grid {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem 0;
+        }
+        
+        .lightbox-video {
+            width: 95vw;
+            height: 53vw;
+        }
+    }
+
+    .fade-in {
+        animation: fadeIn 0.6s ease-in;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <div class="page-header-content">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h1 class="display-4 fw-bold mb-3">Outreach Media Gallery</h1>
+                    <p class="lead mb-0">
+                        Explore photos and videos from our outreach programs and events
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters Section -->
+<div class="filters-section">
+    <div class="container">
+        <form method="GET" class="filters-form">
+            <div class="filter-group">
+                <label class="filter-label">Program</label>
+                <select name="program" class="filter-select">
+                    <option value="">All Programs</option>
+                    {% for program in programs %}
+                    <option value="{{ program.slug }}" {% if selected_program == program.slug %}selected{% endif %}>
+                        {{ program.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label class="filter-label">Media Type</label>
+                <select name="type" class="filter-select">
+                    <option value="">All Types</option>
+                    <option value="image" {% if selected_type == 'image' %}selected{% endif %}>Photos</option>
+                    <option value="video" {% if selected_type == 'video' %}selected{% endif %}>Videos</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="filter-button">
+                <i class="fas fa-filter me-2"></i>Apply Filters
+            </button>
+            
+            <a href="{% url 'outreach_media' %}" class="clear-filters">
+                <i class="fas fa-times me-2"></i>Clear Filters
+            </a>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Results Count -->
+    {% if media_items %}
+    <div class="results-count">
+        <i class="fas fa-images me-2"></i>
+        Showing {{ media_items.count }} media item{{ media_items.count|pluralize }}
+        {% if selected_program or selected_type %}
+        with applied filters
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Media Grid -->
+    {% if media_items %}
+    <div class="media-grid fade-in">
+        {% for media in media_items %}
+        <div class="media-item" data-media-id="{{ media.id }}" onclick="openLightbox({{ media.id }})">
+            {% if media.is_featured %}
+            <div class="media-featured-badge">Featured</div>
+            {% endif %}
+            
+            {% if media.media_type == 'image' %}
+                <img src="{{ media.image.url }}" alt="{{ media.title }}" class="media-thumbnail">
+                <div class="media-type-badge">
+                    <i class="fas fa-image"></i>
+                </div>
+            {% else %}
+                {% if media.thumbnail %}
+                    <img src="{{ media.thumbnail.url }}" alt="{{ media.title }}" class="media-thumbnail">
+                {% else %}
+                    <div class="media-placeholder">
+                        <i class="fas fa-video"></i>
+                    </div>
+                {% endif %}
+                <div class="media-type-badge">
+                    <i class="fas fa-play"></i>
+                </div>
+            {% endif %}
+            
+            <div class="media-overlay">
+                <div>
+                    <h5>{{ media.title }}</h5>
+                    <p>{{ media.program.name }}</p>
+                </div>
+            </div>
+            
+            <div class="media-info">
+                {% if media.program %}
+                <div class="media-program">{{ media.program.name }}</div>
+                {% endif %}
+                
+                <h3 class="media-title">{{ media.title }}</h3>
+                
+                <div class="media-meta">
+                    <div class="media-meta-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>{{ media.capture_date|date:"F d, Y" }}</span>
+                    </div>
+                    {% if media.location %}
+                    <div class="media-meta-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ media.location }}</span>
+                    </div>
+                    {% endif %}
+                    {% if media.event %}
+                    <div class="media-meta-item">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>{{ media.event.name }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if media.description %}
+                <p class="media-description">{{ media.description|truncatewords:15 }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-results">
+        <div class="no-results-icon">
+            <i class="fas fa-search"></i>
+        </div>
+        <h3>No media found</h3>
+        <p>Try adjusting your filters or check back later for new content.</p>
+        <a href="{% url 'outreach_media' %}" class="btn btn-primary">
+            <i class="fas fa-refresh me-2"></i>View All Media
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox">
+    <div class="lightbox-content">
+        <button class="lightbox-close" onclick="closeLightbox()">
+            <i class="fas fa-times"></i>
+        </button>
+        <div id="lightbox-media"></div>
+        <div class="lightbox-info">
+            <h4 id="lightbox-title"></h4>
+            <p id="lightbox-description"></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Media data for lightbox
+const mediaData = {
+    {% for media in media_items %}
+    {{ media.id }}: {
+        title: "{{ media.title|escapejs }}",
+        description: "{{ media.description|escapejs }}",
+        type: "{{ media.media_type }}",
+        {% if media.media_type == 'image' %}
+        url: "{{ media.image.url }}",
+        {% else %}
+        {% if media.video_url %}
+        url: "{{ media.video_url }}",
+        {% endif %}
+        {% if media.video_id %}
+        videoId: "{{ media.video_id }}",
+        platform: "{{ media.video_platform }}",
+        {% endif %}
+        {% endif %}
+        program: "{{ media.program.name|escapejs }}",
+        date: "{{ media.capture_date|date:'F d, Y' }}",
+        location: "{{ media.location|escapejs }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+};
+
+function openLightbox(mediaId) {
+    const media = mediaData[mediaId];
+    if (!media) return;
+    
+    const lightbox = document.getElementById('lightbox');
+    const mediaContainer = document.getElementById('lightbox-media');
+    const title = document.getElementById('lightbox-title');
+    const description = document.getElementById('lightbox-description');
+    
+    // Clear previous content
+    mediaContainer.innerHTML = '';
+    
+    if (media.type === 'image') {
+        const img = document.createElement('img');
+        img.src = media.url;
+        img.alt = media.title;
+        img.className = 'lightbox-image';
+        mediaContainer.appendChild(img);
+    } else {
+        // Handle video
+        if (media.platform === 'youtube' && media.videoId) {
+            const iframe = document.createElement('iframe');
+            iframe.src = `https://www.youtube.com/embed/${media.videoId}?autoplay=1`;
+            iframe.className = 'lightbox-video';
+            iframe.frameBorder = '0';
+            iframe.allowFullscreen = true;
+            mediaContainer.appendChild(iframe);
+        } else if (media.platform === 'vimeo' && media.videoId) {
+            const iframe = document.createElement('iframe');
+            iframe.src = `https://player.vimeo.com/video/${media.videoId}?autoplay=1`;
+            iframe.className = 'lightbox-video';
+            iframe.frameBorder = '0';
+            iframe.allowFullscreen = true;
+            mediaContainer.appendChild(iframe);
+        } else if (media.url) {
+            const video = document.createElement('video');
+            video.src = media.url;
+            video.className = 'lightbox-video';
+            video.controls = true;
+            video.autoplay = true;
+            mediaContainer.appendChild(video);
+        }
+    }
+    
+    // Set title and description
+    title.textContent = media.title;
+    description.textContent = media.description || `${media.program} - ${media.date}`;
+    
+    // Show lightbox
+    lightbox.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+    const lightbox = document.getElementById('lightbox');
+    const mediaContainer = document.getElementById('lightbox-media');
+    
+    lightbox.classList.remove('active');
+    mediaContainer.innerHTML = '';
+    document.body.style.overflow = 'auto';
+}
+
+// Close lightbox on escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeLightbox();
+    }
+});
+
+// Close lightbox on background click
+document.getElementById('lightbox').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeLightbox();
+    }
+});
+
+// Add fade-in animation to media items
+document.addEventListener('DOMContentLoaded', function() {
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.media-item').forEach(item => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateY(30px)';
+        item.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(item);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Credit Card Payment - {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .credit-card-form {
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    .card-input {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 16px;
+        width: 100%;
+    }
+    .card-row {
+        display: flex;
+        gap: 10px;
+    }
+    .card-icon {
+        font-size: 24px;
+        margin-right: 10px;
+    }
+    .card-header-custom {
+        display: flex;
+        align-items: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white card-header-custom">
+                    <i class="fas fa-credit-card card-icon"></i>
+                    <h3 class="mb-0">Credit Card Payment</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h5>Order Summary</h5>
+                        <p><strong>Order #:</strong> {{ order.id }}</p>
+                        <p><strong>Total Amount:</strong> ${{ order.total_price }}</p>
+                    </div>
+                    
+                    <form method="post" class="credit-card-form">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.card_number.id_for_label }}" class="form-label">Card Number</label>
+                            <div class="input-group">
+                                <input type="text" name="{{ form.card_number.name }}" id="{{ form.card_number.id_for_label }}" 
+                                       class="form-control {% if form.card_number.errors %}is-invalid{% endif %}" 
+                                       placeholder="1234 5678 9012 3456" required>
+                                <span class="input-group-text">
+                                    <i class="fab fa-cc-visa"></i>
+                                    <i class="fab fa-cc-mastercard ms-1"></i>
+                                    <i class="fab fa-cc-amex ms-1"></i>
+                                </span>
+                            </div>
+                            {% if form.card_number.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.card_number.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.card_holder.id_for_label }}" class="form-label">Card Holder Name</label>
+                            <input type="text" name="{{ form.card_holder.name }}" id="{{ form.card_holder.id_for_label }}" 
+                                   class="form-control {% if form.card_holder.errors %}is-invalid{% endif %}" 
+                                   placeholder="John Doe" required>
+                            {% if form.card_holder.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.card_holder.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="{{ form.expiry_month.id_for_label }}" class="form-label">Expiry Month</label>
+                                <select name="{{ form.expiry_month.name }}" id="{{ form.expiry_month.id_for_label }}" 
+                                        class="form-select {% if form.expiry_month.errors %}is-invalid{% endif %}" required>
+                                    {% for value, text in form.expiry_month.field.choices %}
+                                    <option value="{{ value }}">{{ text }}</option>
+                                    {% endfor %}
+                                </select>
+                                {% if form.expiry_month.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.expiry_month.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="{{ form.expiry_year.id_for_label }}" class="form-label">Expiry Year</label>
+                                <select name="{{ form.expiry_year.name }}" id="{{ form.expiry_year.id_for_label }}" 
+                                        class="form-select {% if form.expiry_year.errors %}is-invalid{% endif %}" required>
+                                    {% for value, text in form.expiry_year.field.choices %}
+                                    <option value="{{ value }}">{{ text }}</option>
+                                    {% endfor %}
+                                </select>
+                                {% if form.expiry_year.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.expiry_year.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="{{ form.cvv.id_for_label }}" class="form-label">CVV</label>
+                                <input type="text" name="{{ form.cvv.name }}" id="{{ form.cvv.id_for_label }}" 
+                                       class="form-control {% if form.cvv.errors %}is-invalid{% endif %}" 
+                                       placeholder="123" required maxlength="4">
+                                {% if form.cvv.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.cvv.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">Pay ${{ order.total_price }}</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'payments:payment_method_selection' order.id %}" class="btn btn-outline-secondary">Back to Payment Methods</a>
+                </div>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">Secure Payment</h5>
+                    <p class="card-text">Your payment information is secure. We use encryption to protect your personal data.</p>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-lock text-success me-2"></i>
+                        <span>SSL Encrypted</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+<script>
+    // Format credit card number with spaces
+    document.getElementById('{{ form.card_number.id_for_label }}').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+        let formattedValue = '';
+        
+        for (let i = 0; i < value.length; i++) {
+            if (i > 0 && i % 4 === 0) {
+                formattedValue += ' ';
+            }
+            formattedValue += value[i];
+        }
+        
+        e.target.value = formattedValue;
+    });
+    
+    // Limit CVV to 3-4 digits
+    document.getElementById('{{ form.cvv.id_for_label }}').addEventListener('input', function(e) {
+        e.target.value = e.target.value.replace(/\D/g, '').substring(0, 4);
+    });
+</script>
+{% endblock %}

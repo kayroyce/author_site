@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}Frequently Asked Questions | Olawale Kolawole{% endblock %}
+
+{% block extra_css %}
+<style>
+    .faq-header {
+        background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .faq-card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+    }
+    
+    .faq-categories {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .faq-categories h5 {
+        color: #2575fc;
+        margin-bottom: 1rem;
+    }
+    
+    .faq-categories .list-group-item {
+        border: none;
+        padding: 0.5rem 0;
+        background-color: transparent;
+    }
+    
+    .faq-categories .list-group-item.active {
+        background-color: transparent;
+        color: #2575fc;
+        font-weight: 600;
+    }
+    
+    .faq-categories .list-group-item:hover {
+        color: #2575fc;
+    }
+    
+    .accordion-button:not(.collapsed) {
+        background-color: rgba(37, 117, 252, 0.1);
+        color: #2575fc;
+    }
+    
+    .accordion-button:focus {
+        box-shadow: none;
+        border-color: rgba(0,0,0,.125);
+    }
+    
+    .search-faq {
+        margin-bottom: 2rem;
+    }
+    
+    .contact-box {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="faq-header text-center">
+    <h1 class="display-5 fw-bold mb-3">Frequently Asked Questions</h1>
+    <p class="lead">Find answers to common questions about our ministry, books, and services.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 order-2 order-lg-1">
+        <div class="search-faq">
+            <form>
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="Search FAQs..." aria-label="Search FAQs">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="faq-card card">
+            <div class="card-body p-4">
+                <div class="accordion" id="faqAccordion">
+                    {% if faqs %}
+                        {% for faq in faqs %}
+                            <div class="accordion-item border-0 mb-3">
+                                <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ forloop.counter }}" aria-expanded="false" aria-controls="collapse{{ forloop.counter }}">
+                                        {{ faq.question }}
+                                    </button>
+                                </h2>
+                                <div id="collapse{{ forloop.counter }}" class="accordion-collapse collapse" aria-labelledby="heading{{ forloop.counter }}" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body">
+                                        {{ faq.answer }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i> No FAQs available at the moment.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="contact-box mt-4">
+            <h4 class="mb-3">Didn't Find Your Answer?</h4>
+            <p class="mb-4">If you couldn't find the information you were looking for, please feel free to contact us directly.</p>
+            <div class="d-flex gap-3">
+                <a href="{% url 'contact' %}" class="btn btn-primary">
+                    <i class="fas fa-envelope me-2"></i> Contact Us
+                </a>
+                <a href="#" class="btn btn-outline-primary">
+                    <i class="fas fa-comments me-2"></i> Live Chat
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 order-1 order-lg-2 mb-4 mb-lg-0">
+        <div class="faq-categories">
+            <h5><i class="fas fa-list me-2"></i> Categories</h5>
+            <div class="list-group list-group-flush">
+                <a href="?category=all" class="list-group-item list-group-item-action {% if not request.GET.category or request.GET.category == 'all' %}active{% endif %}">
+                    <i class="fas fa-circle me-2 small"></i> All Questions
+                </a>
+                {% for category_name, category_display in categories.items %}
+                    <a href="?category={{ category_name }}" class="list-group-item list-group-item-action {% if request.GET.category == category_name %}active{% endif %}">
+                        <i class="fas fa-circle me-2 small"></i> {{ category_display }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Popular Questions</h5>
+                <ul class="list-unstyled mb-0">
+                    {% if popular_faqs %}
+                        {% for faq in popular_faqs %}
+                            <li class="mb-2">
+                                <a href="#collapse{{ faq.id }}" class="text-decoration-none" data-bs-toggle="collapse" data-bs-target="#collapse{{ faq.id }}">
+                                    <i class="fas fa-question-circle me-2 text-primary"></i> {{ faq.question }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    {% else %}
+                        <li class="mb-2">
+                            <a href="#" class="text-decoration-none">
+                                <i class="fas fa-question-circle me-2 text-primary"></i> How do I subscribe to Morning Dose?
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="text-decoration-none">
+                                <i class="fas fa-question-circle me-2 text-primary"></i> Are digital books available?
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="text-decoration-none">
+                                <i class="fas fa-question-circle me-2 text-primary"></i> How can I track my order?
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="text-decoration-none">
+                                <i class="fas fa-question-circle me-2 text-primary"></i> Do you ship internationally?
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="text-decoration-none">
+                                <i class="fas fa-question-circle me-2 text-primary"></i> How can I support the ministry?
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

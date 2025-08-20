@@ -1,0 +1,445 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ devotional.title }} | Morning Dose{% endblock %}
+
+{% block extra_css %}
+<style>
+    .devotional-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+    
+    .devotional-header {
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    
+    .devotional-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+    
+    .devotional-meta {
+        color: #6c757d;
+        margin-bottom: 1.5rem;
+    }
+    
+    .devotional-verse {
+        font-style: italic;
+        color: #2575fc;
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        text-align: center;
+        font-size: 1.1rem;
+    }
+    
+    .devotional-content {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        margin-bottom: 2rem;
+        text-align:justify;
+    }
+    
+    .devotional-content p {
+        margin-bottom: 1.5rem;
+    }
+    
+    .devotional-prayer {
+        background-color: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        text-align:justify;
+    }
+    
+    .devotional-prayer h3 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: #2575fc;
+    }
+    
+    .devotional-navigation {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #dee2e6;
+    }
+    
+    .devotional-navigation a {
+        display: inline-flex;
+        align-items: center;
+        color: #2575fc;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .devotional-navigation a:hover {
+        text-decoration: underline;
+    }
+    
+    .devotional-navigation .prev i {
+        margin-right: 0.5rem;
+    }
+    
+    .devotional-navigation .next i {
+        margin-left: 0.5rem;
+    }
+    
+    .share-buttons {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 2rem;
+        justify-content: center;
+    }
+    
+    .share-buttons a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: #f8f9fa;
+        color: #6c757d;
+        transition: all 0.3s ease;
+    }
+    
+    .share-buttons a:hover {
+        background-color: #2575fc;
+        color: white;
+    }
+    
+    /* Audio Player Styles */
+    .audio-player-container {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .audio-player-title {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .audio-player-title i {
+        font-size: 1.5rem;
+        margin-right: 0.75rem;
+        color: #2575fc;
+    }
+    
+    .audio-player {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .audio-controls {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .play-pause-btn {
+        background-color: #2575fc;
+        color: white;
+        border: none;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .play-pause-btn:hover {
+        background-color: #1a5fc8;
+    }
+    
+    .play-pause-btn i {
+        font-size: 1.25rem;
+    }
+    
+    .audio-time {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-left: 1rem;
+    }
+    
+    .progress-container {
+        flex-grow: 1;
+        height: 8px;
+        background-color: #dee2e6;
+        border-radius: 4px;
+        position: relative;
+        cursor: pointer;
+    }
+    
+    .progress-bar {
+        height: 100%;
+        background-color: #2575fc;
+        border-radius: 4px;
+        width: 0;
+    }
+    
+    .volume-container {
+        display: flex;
+        align-items: center;
+        margin-top: 1rem;
+    }
+    
+    .volume-btn {
+        background: none;
+        border: none;
+        color: #6c757d;
+        margin-right: 0.5rem;
+        cursor: pointer;
+    }
+    
+    .volume-slider {
+        width: 100px;
+        height: 8px;
+        background-color: #dee2e6;
+        border-radius: 4px;
+        position: relative;
+        cursor: pointer;
+    }
+    
+    .volume-progress {
+        height: 100%;
+        background-color: #2575fc;
+        border-radius: 4px;
+        width: 100%;
+    }
+    
+    .download-btn {
+        background: none;
+        border: none;
+        color: #6c757d;
+        margin-left: 1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+    }
+    
+    .download-btn i {
+        margin-right: 0.5rem;
+    }
+    
+    .download-btn:hover {
+        color: #2575fc;
+    }
+    
+    @media (max-width: 767.98px) {
+        .devotional-title {
+            font-size: 2rem;
+        }
+        
+        .devotional-content {
+            font-size: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="devotional-container">
+    <div class="devotional-header">
+        <h1 class="devotional-title">{{ devotional.title }}</h1>
+        <div class="devotional-meta">
+            <span><i class="fas fa-calendar-alt me-2"></i>{{ devotional.created_at|date:"F d, Y" }}</span>
+        </div>
+    </div>
+    
+    <div class="devotional-verse">
+        <strong>{{ devotional.bible_passage }}</strong><br>
+        {{ devotional.daily_verse }}
+    </div>
+    
+    {% if devotional.has_audio %}
+    <div class="audio-player-container" id="audio-player">
+        <div class="audio-player-title">
+            <i class="fas fa-headphones"></i>
+            <h3 class="h5 mb-0">Listen to this devotional</h3>
+        </div>
+        <div class="audio-player">
+            <div class="audio-controls">
+                <button class="play-pause-btn" id="playPauseBtn">
+                    <i class="fas fa-play" id="playIcon"></i>
+                </button>
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="audio-time">
+                    <span id="currentTime">00:00</span> / <span id="duration">{{ devotional.get_audio_duration_display }}</span>
+                </div>
+            </div>
+            <div class="volume-container">
+                <button class="volume-btn" id="volumeBtn">
+                    <i class="fas fa-volume-up" id="volumeIcon"></i>
+                </button>
+                <div class="volume-slider" id="volumeSlider">
+                    <div class="volume-progress" id="volumeProgress"></div>
+                </div>
+                <a href="{{ devotional.audio_file.url }}" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            <audio id="audioElement" src="{{ devotional.audio_file.url }}" preload="metadata"></audio>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="devotional-content">
+        {{ devotional.body|safe|linebreaks }}
+    </div>
+    
+    {% if devotional.prayer_point %}
+    <div class="devotional-prayer">
+        <h3>Prayer Point</h3>
+        <p>{{ devotional.prayer_point|safe|linebreaks }}</p>
+    </div>
+    {% endif %}
+    
+    <div class="share-buttons">
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank" title="Share on Facebook">
+            <i class="fab fa-facebook-f"></i>
+        </a>
+        <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ devotional.title }}" target="_blank" title="Share on Twitter">
+            <i class="fab fa-twitter"></i>
+        </a>
+        <a href="https://wa.me/?text={{ devotional.title }} - {{ request.build_absolute_uri }}" target="_blank" title="Share on WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+        <a href="mailto:?subject={{ devotional.title }}&body={{ request.build_absolute_uri }}" title="Share via Email">
+            <i class="fas fa-envelope"></i>
+        </a>
+    </div>
+    
+    <div class="devotional-navigation">
+        {% if previous %}
+        <a href="{% url 'morning_dose_detail' previous.id %}" class="prev">
+            <i class="fas fa-arrow-left"></i> Previous Devotional
+        </a>
+        {% else %}
+        <span></span>
+        {% endif %}
+        
+        {% if next %}
+        <a href="{% url 'morning_dose_detail' next.id %}" class="next">
+            Next Devotional <i class="fas fa-arrow-right"></i>
+        </a>
+        {% else %}
+        <span></span>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    {% if devotional.has_audio %}
+    document.addEventListener('DOMContentLoaded', function() {
+        const audioElement = document.getElementById('audioElement');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const playIcon = document.getElementById('playIcon');
+        const progressBar = document.getElementById('progressBar');
+        const progressContainer = document.getElementById('progressContainer');
+        const currentTimeElement = document.getElementById('currentTime');
+        const volumeBtn = document.getElementById('volumeBtn');
+        const volumeIcon = document.getElementById('volumeIcon');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeProgress = document.getElementById('volumeProgress');
+        
+        // Initialize
+        let isPlaying = false;
+        let isMuted = false;
+        
+        // Play/Pause functionality
+        playPauseBtn.addEventListener('click', function() {
+            if (isPlaying) {
+                audioElement.pause();
+                playIcon.classList.remove('fa-pause');
+                playIcon.classList.add('fa-play');
+            } else {
+                audioElement.play();
+                playIcon.classList.remove('fa-play');
+                playIcon.classList.add('fa-pause');
+            }
+            isPlaying = !isPlaying;
+        });
+        
+        // Update progress bar
+        audioElement.addEventListener('timeupdate', function() {
+            const progress = (audioElement.currentTime / audioElement.duration) * 100;
+            progressBar.style.width = progress + '%';
+            
+            // Update current time
+            const minutes = Math.floor(audioElement.currentTime / 60);
+            const seconds = Math.floor(audioElement.currentTime % 60);
+            currentTimeElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        });
+        
+        // Click on progress bar to seek
+        progressContainer.addEventListener('click', function(e) {
+            const clickPosition = (e.offsetX / progressContainer.offsetWidth);
+            const seekTime = clickPosition * audioElement.duration;
+            audioElement.currentTime = seekTime;
+        });
+        
+        // Volume control
+        volumeBtn.addEventListener('click', function() {
+            if (isMuted) {
+                audioElement.volume = 1;
+                volumeIcon.classList.remove('fa-volume-mute');
+                volumeIcon.classList.add('fa-volume-up');
+                volumeProgress.style.width = '100%';
+            } else {
+                audioElement.volume = 0;
+                volumeIcon.classList.remove('fa-volume-up');
+                volumeIcon.classList.add('fa-volume-mute');
+                volumeProgress.style.width = '0%';
+            }
+            isMuted = !isMuted;
+        });
+        
+        // Volume slider
+        volumeSlider.addEventListener('click', function(e) {
+            const newVolume = e.offsetX / volumeSlider.offsetWidth;
+            audioElement.volume = newVolume;
+            volumeProgress.style.width = (newVolume * 100) + '%';
+            
+            // Update volume icon
+            if (newVolume === 0) {
+                volumeIcon.classList.remove('fa-volume-up');
+                volumeIcon.classList.add('fa-volume-mute');
+                isMuted = true;
+            } else {
+                volumeIcon.classList.remove('fa-volume-mute');
+                volumeIcon.classList.add('fa-volume-up');
+                isMuted = false;
+            }
+        });
+        
+        // When audio ends
+        audioElement.addEventListener('ended', function() {
+            playIcon.classList.remove('fa-pause');
+            playIcon.classList.add('fa-play');
+            isPlaying = false;
+            progressBar.style.width = '0%';
+            audioElement.currentTime = 0;
+        });
+    });
+    {% endif %}
+</script>
+{% endblock %}

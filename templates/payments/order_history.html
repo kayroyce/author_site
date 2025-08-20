@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order History | Olawale Kolawole{% endblock %}
+
+{% block extra_css %}
+<style>
+    .order-history-header {
+        background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .order-card {
+        border: none;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 1.5rem;
+        transition: transform 0.3s ease;
+    }
+    
+    .order-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .order-header {
+        background-color: #f8f9fa;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .order-body {
+        padding: 1.5rem;
+    }
+    
+    .order-footer {
+        background-color: #f8f9fa;
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #eee;
+    }
+    
+    .order-status {
+        font-size: 0.875rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 1rem;
+    }
+    
+    .status-pending {
+        background-color: #ffeeba;
+        color: #856404;
+    }
+    
+    .status-processing {
+        background-color: #b8daff;
+        color: #004085;
+    }
+    
+    .status-paid {
+        background-color: #c3e6cb;
+        color: #155724;
+    }
+    
+    .status-shipped {
+        background-color: #d1ecf1;
+        color: #0c5460;
+    }
+    
+    .status-delivered {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .status-cancelled {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+    
+    .status-refunded {
+        background-color: #e2e3e5;
+        color: #383d41;
+    }
+    
+    .order-detail-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+    }
+    
+    .order-detail-row:last-child {
+        margin-bottom: 0;
+    }
+    
+    .empty-orders {
+        text-align: center;
+        padding: 3rem 0;
+    }
+    
+    .empty-orders-icon {
+        font-size: 4rem;
+        color: #dee2e6;
+        margin-bottom: 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="order-history-header text-center">
+        <h1 class="h2 mb-0">Order History</h1>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            {% if orders %}
+                {% for order in orders %}
+                    <div class="order-card">
+                        <div class="order-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-0">Order #{{ order.order_number }}</h5>
+                                <small class="text-muted">Placed on {{ order.created_at|date:"F d, Y" }}</small>
+                            </div>
+                            <span class="order-status status-{{ order.status|lower }}">{{ order.status }}</span>
+                        </div>
+                        
+                        <div class="order-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h6 class="mb-3">Order Items</h6>
+                                    {% for item in order.items.all %}
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="me-3">
+                                                {% if item.book.cover_image %}
+                                                    <img src="{{ item.book.cover_image.url }}" alt="{{ item.book.title }}" style="width: 40px; height: 60px; object-fit: cover; border-radius: 4px;">
+                                                {% else %}
+                                                    <img src="https://via.placeholder.com/40x60" alt="{{ item.book.title }}" style="width: 40px; height: 60px; object-fit: cover; border-radius: 4px;">
+                                                {% endif %}
+                                            </div>
+                                            <div>
+                                                <p class="mb-0">{{ item.book.title }} (x{{ item.quantity }})</p>
+                                                <small class="text-muted">${{ item.price }} each</small>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <h6 class="mb-3">Order Details</h6>
+                                    <div class="order-detail-row">
+                                        <span>Subtotal:</span>
+                                        <span>${{ order.subtotal }}</span>
+                                    </div>
+                                    <div class="order-detail-row">
+                                        <span>Shipping:</span>
+                                        <span>
+                                            {% if order.shipping_cost > 0 %}
+                                                ${{ order.shipping_cost }}
+                                            {% else %}
+                                                Free
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="order-detail-row">
+                                        <span>Tax:</span>
+                                        <span>${{ order.tax }}</span>
+                                    </div>
+                                    <div class="order-detail-row">
+                                        <span class="fw-bold">Total:</span>
+                                        <span class="fw-bold">${{ order.total_amount }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="order-footer d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="me-3">
+                                    <i class="fas fa-truck me-1"></i> 
+                                    {% if order.shipping_method == 'STANDARD' %}
+                                        Standard Shipping
+                                    {% elif order.shipping_method == 'EXPRESS' %}
+                                        Express Shipping
+                                    {% elif order.shipping_method == 'NEXT_DAY' %}
+                                        Next Day Delivery
+                                    {% endif %}
+                                </span>
+                                
+                                <span>
+                                    <i class="fas fa-credit-card me-1"></i>
+                                    {% if order.payment_method == 'CREDIT_CARD' %}
+                                        Credit Card
+                                    {% elif order.payment_method == 'PAYPAL' %}
+                                        PayPal
+                                    {% elif order.payment_method == 'BANK_TRANSFER' %}
+                                        Bank Transfer
+                                    {% elif order.payment_method == 'CASH_ON_DELIVERY' %}
+                                        Cash on Delivery
+                                    {% endif %}
+                                </span>
+                            </div>
+                            
+                            <a href="{% url 'payments:order_detail' order.id %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye me-1"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-orders">
+                    <div class="empty-orders-icon">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <h3 class="mb-3">No Orders Yet</h3>
+                    <p class="text-muted mb-4">You haven't placed any orders yet.</p>
+                    <a href="{% url 'book_list' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-book me-2"></i> Browse Books
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

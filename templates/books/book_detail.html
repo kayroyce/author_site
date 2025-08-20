@@ -1,0 +1,1058 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ book.title }} | Olawale Kolawole{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Book detail styles */
+    .book-detail-container {
+        padding: 3rem 0;
+    }
+    
+    .book-cover-container {
+        position: relative;
+        margin-bottom: 2rem;
+    }
+    
+    .book-cover {
+        width: 100%;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .book-cover:hover {
+        transform: scale(1.02);
+    }
+    
+    .book-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background-color: #2575fc;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 30px;
+        font-weight: 600;
+        box-shadow: 0 5px 15px rgba(37, 117, 252, 0.3);
+    }
+    
+    .book-price {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2575fc;
+        margin-bottom: 1.5rem;
+    }
+    
+    .book-meta {
+        margin-bottom: 1.5rem;
+    }
+    
+    .book-meta-item {
+        display: flex;
+        margin-bottom: 0.75rem;
+    }
+    
+    .book-meta-label {
+        width: 120px;
+        font-weight: 600;
+    }
+    
+    .book-description {
+        margin-bottom: 2rem;
+    }
+    
+    /* Quantity controls */
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .quantity-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .quantity-btn:hover {
+        background-color: #e9ecef;
+    }
+    
+    .quantity-input {
+        width: 60px;
+        height: 40px;
+        text-align: center;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        margin: 0 0.75rem;
+        font-size: 1.1rem;
+    }
+    
+    /* Action buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .action-buttons .btn {
+        padding: 0.75rem 1.5rem;
+    }
+    
+    /* Tabs */
+    .book-tabs {
+        margin-top: 3rem;
+    }
+    
+    .nav-tabs .nav-link {
+        border: none;
+        padding: 1rem 1.5rem;
+        border-radius: 0;
+        color: #6c757d;
+        font-weight: 500;
+    }
+    
+    .nav-tabs .nav-link.active {
+        color: #2575fc;
+        border-bottom: 2px solid #2575fc;
+        background-color: transparent;
+    }
+    
+    .tab-content {
+        padding: 2rem;
+        background-color: #fff;
+        border-radius: 0 0 10px 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    /* Related books */
+    .related-books {
+        margin-top: 4rem;
+    }
+    
+    .related-book-card {
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+    }
+    
+    .related-book-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .related-book-cover {
+        height: 250px;
+        object-fit: cover;
+    }
+    
+    /* Cart notification */
+    .cart-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #28a745;
+        color: white;
+        padding: 1rem;
+        border-radius: 5px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        transform: translateX(200%);
+        transition: transform 0.3s ease;
+    }
+    
+    .cart-notification.show {
+        transform: translateX(0);
+    }
+    
+    /* Add to cart animation */
+    @keyframes addedToCart {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+    
+    .added-to-cart {
+        animation: addedToCart 0.5s ease;
+    }
+    
+    /* Book preview modal */
+    .preview-modal .modal-dialog {
+        max-width: 800px;
+    }
+    
+    .preview-content {
+        height: 500px;
+        overflow-y: auto;
+    }
+    
+    .preview-page {
+        background-color: #f8f9fa;
+        padding: 2rem;
+        border-radius: 5px;
+        font-family: 'Georgia', serif;
+        line-height: 1.8;
+    }
+    
+    /* Share options */
+    .share-options {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .share-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        transition: transform 0.2s ease;
+    }
+    
+    .share-btn:hover {
+        transform: translateY(-3px);
+    }
+    
+    .share-facebook {
+        background-color: #3b5998;
+    }
+    
+    .share-twitter {
+        background-color: #1da1f2;
+    }
+    
+    .share-whatsapp {
+        background-color: #25d366;
+    }
+    
+    .share-email {
+        background-color: #ea4335;
+    }
+    
+    /* Book features */
+    .book-features {
+        margin-top: 2rem;
+    }
+    
+    .feature-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+    
+    .feature-icon {
+        width: 40px;
+        height: 40px;
+        background-color: rgba(37, 117, 252, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #2575fc;
+        margin-right: 1rem;
+        flex-shrink: 0;
+    }
+    
+    /* Reviews */
+    .review-item {
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .review-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+    
+    .review-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .review-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-color: #2575fc;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        margin-right: 1rem;
+    }
+    
+    .review-rating {
+        color: #ffc107;
+        margin-bottom: 0.25rem;
+    }
+    
+    .review-date {
+        color: #6c757d;
+        font-size: 0.875rem;
+    }
+    
+    .review-title {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 991.98px) {
+        .book-cover-container {
+            max-width: 350px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container book-detail-container">
+    <div class="row">
+        <!-- Book Cover and Details -->
+        <div class="col-lg-4 mb-4 mb-lg-0">
+            <div class="book-cover-container">
+                {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="book-cover">
+                {% else %}
+                    <img src="https://via.placeholder.com/600x900?text=Book+Cover" alt="{{ book.title }}" class="book-cover">
+                {% endif %}
+                
+                {% if book.is_featured %}
+                    <div class="book-badge">Featured</div>
+                {% endif %}
+            </div>
+            
+            <div class="d-flex justify-content-center gap-3 mb-4">
+                <button class="btn btn-outline-primary" id="previewBtn" data-bs-toggle="modal" data-bs-target="#previewModal">
+                    <i class="fas fa-eye me-2"></i> Preview
+                </button>
+                <div class="dropdown">
+                    <button class="btn btn-outline-primary dropdown-toggle" type="button" id="shareDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-share-alt me-2"></i> Share
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="shareDropdown">
+                        <li>
+                            <a class="dropdown-item" href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank">
+                                <i class="fab fa-facebook-f me-2 text-primary"></i> Facebook
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="https://twitter.com/intent/tweet?text=Check out this book: {{ book.title }}&url={{ request.build_absolute_uri }}" target="_blank">
+                                <i class="fab fa-twitter me-2 text-info"></i> Twitter
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="https://api.whatsapp.com/send?text=Check out this book: {{ book.title }} {{ request.build_absolute_uri }}" target="_blank">
+                                <i class="fab fa-whatsapp me-2 text-success"></i> WhatsApp
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="mailto:?subject=Check out this book: {{ book.title }}&body=I thought you might be interested in this book: {{ request.build_absolute_uri }}">
+                                <i class="fas fa-envelope me-2 text-danger"></i> Email
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="alert alert-info">
+                <div class="d-flex">
+                    <div class="me-3">
+                        <i class="fas fa-truck fa-2x"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1">Free Shipping</h6>
+                        <p class="mb-0">Orders over #50 qualify for free shipping within Nigeria.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'book_list' %}">Books</a></li>
+                    {% if book.category %}
+                        <li class="breadcrumb-item"><a href="{% url 'book_category' book.category.slug %}">{{ book.category.name }}</a></li>
+                    {% endif %}
+                    <li class="breadcrumb-item active" aria-current="page">{{ book.title }}</li>
+                </ol>
+            </nav>
+            
+            <h1 class="mb-3">{{ book.title }}</h1>
+            <p class="text-muted mb-3">By {{ book.author }}</p>
+            
+            <div class="book-price">#{{ book.price }}</div>
+            
+            <div class="book-meta">
+                <div class="book-meta-item">
+                    <div class="book-meta-label">Category:</div>
+                    <div>{% if book.category %}<a href="{% url 'book_category' book.category.slug %}">{{ book.category.name }}</a>{% else %}Uncategorized{% endif %}</div>
+                </div>
+                <div class="book-meta-item">
+                    <div class="book-meta-label">Format:</div>
+                    <div>{% if book.format %}{{ book.format }}{% else %}Paperback{% endif %}</div>
+                </div>
+                <div class="book-meta-item">
+                    <div class="book-meta-label">Pages:</div>
+                    <div>{% if book.pages %}{{ book.pages }}{% else %}250{% endif %}</div>
+                </div>
+                <div class="book-meta-item">
+                    <div class="book-meta-label">ISBN:</div>
+                    <div>{% if book.isbn %}{{ book.isbn }}{% else %}978-1234567890{% endif %}</div>
+                </div>
+                <div class="book-meta-item">
+                    <div class="book-meta-label">Publication:</div>
+                    <div>{% if book.publication_date %}{{ book.publication_date|date:"F Y" }}{% else %}January 2023{% endif %}</div>
+                </div>
+                <div class="book-meta-item">
+                    <div class="book-meta-label">Availability:</div>
+                    <div>
+                        {% if book.is_available %}
+                            <span class="badge bg-success">In Stock</span>
+                        {% else %}
+                            <span class="badge bg-danger">Out of Stock</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="book-description">
+                <h5 class="mb-3">Description</h5>
+                <p>{{ book.description | safe}}</p>
+            </div>
+            
+            <div class="book-features mb-4">
+                <h5 class="mb-3">Book Features</h5>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1">Comprehensive Content</h6>
+                        <p class="mb-0 text-muted">In-depth exploration of spiritual principles and practical applications.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-pray"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1">Prayer Guidelines</h6>
+                        <p class="mb-0 text-muted">Includes powerful prayer points and devotional exercises.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1">Practical Exercises</h6>
+                        <p class="mb-0 text-muted">Action steps to help you apply the teachings in your daily life.</p>
+                    </div>
+                </div>
+            </div>
+            
+            {% if book.is_available %}
+                <form id="addToCartForm" method="post" action="{% url 'cart_add' book.id %}">
+                    {% csrf_token %}
+                    <div class="quantity-control">
+                        <label for="quantity" class="me-3">Quantity:</label>
+                        <button type="button" class="quantity-btn" id="decreaseQuantity">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <input type="number" min="1" value="1" class="quantity-input" id="quantity" name="quantity">
+                        <button type="button" class="quantity-btn" id="increaseQuantity">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button type="button" class="btn btn-primary" id="addToCartBtn">
+                            <i class="fas fa-cart-plus me-2"></i> Add to Cart
+                        </button>
+                        <button type="button" class="btn btn-success" id="buyNowBtn">
+                            <i class="fas fa-bolt me-2"></i> Buy Now
+                        </button>
+                        <button type="button" class="btn btn-outline-danger" id="wishlistBtn">
+                            <i class="fas fa-heart me-2"></i> Wishlist
+                        </button>
+                    </div>
+                </form>
+            {% else %}
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i> This book is currently out of stock. Please check back later.
+                </div>
+                <button type="button" class="btn btn-outline-primary" id="notifyBtn">
+                    <i class="fas fa-bell me-2"></i> Notify Me When Available
+                </button>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Book Tabs -->
+    <div class="book-tabs">
+        <ul class="nav nav-tabs" id="bookTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="details-tab" data-bs-toggle="tab" data-bs-target="#details-tab-pane" type="button" role="tab" aria-controls="details-tab-pane" aria-selected="true">Details</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews-tab-pane" type="button" role="tab" aria-controls="reviews-tab-pane" aria-selected="false">Reviews ({{ reviews|length }})</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="author-tab" data-bs-toggle="tab" data-bs-target="#author-tab-pane" type="button" role="tab" aria-controls="author-tab-pane" aria-selected="false">Author</button>
+            </li>
+        </ul>
+        <div class="tab-content" id="bookTabContent">
+            <div class="tab-pane fade show active" id="details-tab-pane" role="tabpanel" aria-labelledby="details-tab" tabindex="0">
+                <h5 class="mb-3">Book Details</h5>
+                <p>{{ book.description|safe }}</p>
+                <h6 class="mt-4 mb-3">Key Themes</h6>
+                <ul>
+                    <li>Spiritual Growth</li>
+                    <li>Prayer and Devotion</li>
+                    <li>Biblical Principles</li>
+                    <li>Faith Development</li>
+                </ul>
+                <h6 class="mt-4 mb-3">Who This Book Is For</h6>
+                <p>This book is perfect for believers at any stage of their spiritual journey who want to deepen their relationship with God and apply biblical principles to everyday life.</p>
+            </div>
+            <div class="tab-pane fade" id="reviews-tab-pane" role="tabpanel" aria-labelledby="reviews-tab" tabindex="0">
+                <h5 class="mb-4">Customer Reviews</h5>
+                
+                {% if reviews %}
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="me-3">
+                                <span class="badge bg-primary p-2">{{ book.average_rating|default:"0.0" }}</span>
+                            </div>
+                            <div>
+                                <div class="text-warning mb-1">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= book.average_rating|floatformat:"0" %}
+                                            <i class="fas fa-star"></i>
+                                        {% elif forloop.counter <= book.average_rating|add:"0.5"|floatformat:"0" %}
+                                            <i class="fas fa-star-half-alt"></i>
+                                        {% else %}
+                                            <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <div>Based on {{ reviews|length }} review{{ reviews|length|pluralize }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% for review in reviews %}
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="review-avatar">
+                                    {{ review.name|slice:":1" }}
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">{{ review.name }}</h6>
+                                    <div class="review-rating">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="fas fa-star"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    <div class="review-date">{{ review.created_at|date:"F d, Y" }}</div>
+                                </div>
+                            </div>
+                            {% if review.title %}
+                                <h6 class="review-title">{{ review.title }}</h6>
+                            {% endif %}
+                            <p>{{ review.content }}</p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i> No reviews yet. Be the first to review this book!
+                    </div>
+                {% endif %}
+                
+                <div class="mt-4">
+                    <h5 class="mb-3">Write a Review</h5>
+                    <form method="post" action="{% url 'book_detail' book.slug %}">
+                        {% csrf_token %}
+                        
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }}">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ review_form.rating.id_for_label }}" class="form-label">Rating</label>
+                            <div class="rating-stars mb-2">
+                                <i class="far fa-star rating-star" data-rating="1"></i>
+                                <i class="far fa-star rating-star" data-rating="2"></i>
+                                <i class="far fa-star rating-star" data-rating="3"></i>
+                                <i class="far fa-star rating-star" data-rating="4"></i>
+                                <i class="far fa-star rating-star" data-rating="5"></i>
+                            </div>
+                            {{ review_form.rating }}
+                            {% if review_form.rating.errors %}
+                                <div class="text-danger">{{ review_form.rating.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if not request.user.is_authenticated %}
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ review_form.name.id_for_label }}" class="form-label">Your Name</label>
+                                    {{ review_form.name }}
+                                    {% if review_form.name.errors %}
+                                        <div class="text-danger">{{ review_form.name.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ review_form.email.id_for_label }}" class="form-label">Your Email</label>
+                                    {{ review_form.email }}
+                                    {% if review_form.email.errors %}
+                                        <div class="text-danger">{{ review_form.email.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ review_form.title.id_for_label }}" class="form-label">Review Title</label>
+                            {{ review_form.title }}
+                            {% if review_form.title.errors %}
+                                <div class="text-danger">{{ review_form.title.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ review_form.content.id_for_label }}" class="form-label">Your Review</label>
+                            {{ review_form.content }}
+                            {% if review_form.content.errors %}
+                                <div class="text-danger">{{ review_form.content.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Submit Review</button>
+                    </form>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="author-tab-pane" role="tabpanel" aria-labelledby="author-tab" tabindex="0">
+                <div class="d-flex flex-column flex-md-row">
+                    <div class="me-md-4 mb-3 mb-md-0 text-center">
+                        <img src="{% static 'images/author_piz.jpg' %}" alt="Olawale Kolawole" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                        <div class="d-flex justify-content-center gap-2 mb-3">
+                            <a href="#" class="btn btn-sm btn-outline-primary"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" class="btn btn-sm btn-outline-primary"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="btn btn-sm btn-outline-primary"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                    <div>
+                        <h5 class="mb-3">About Olawale Kolawole</h5>
+                        <p>Olawale Kolawole is a dedicated author, speaker, and pastor with over 10 years of experience in spiritual teaching and guidance. His passion is to help believers grow in their faith and apply biblical principles to everyday life.</p>
+                        <p>With 5+ published books and a daily devotional reaching many readers worldwide, Olawale continues to impact lives through his accessible and practical approach to spiritual growth.</p>
+                        <a href="{% url 'about' %}" class="btn btn-outline-primary mt-2">
+                            <i class="fas fa-user me-2"></i> Learn More About the Author
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Related Books -->
+    {% if related_books %}
+        <div class="related-books">
+            <h3 class="mb-4">You May Also Like</h3>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                {% for related_book in related_books %}
+                    <div class="col">
+                        <div class="related-book-card card h-100">
+                            <a href="{% url 'book_detail' related_book.slug %}" class="text-decoration-none">
+                                {% if related_book.cover_image %}
+                                    <img src="{{ related_book.cover_image.url }}" class="related-book-cover card-img-top" alt="{{ related_book.title }}">
+                                {% else %}
+                                    <img src="https://via.placeholder.com/300x450?text=Book+Cover" class="related-book-cover card-img-top" alt="{{ related_book.title }}">
+                                {% endif %}
+                                <div class="card-body">
+                                    <h5 class="card-title text-dark">{{ related_book.title }}</h5>
+                                    <p class="text-muted mb-2">{{ related_book.author }}</p>
+                                    <p class="text-primary fw-bold mb-3">#{{ related_book.price }}</p>
+                                </div>
+                            </a>
+                            <div class="card-footer bg-white border-top-0 pt-0">
+                                <div class="d-grid">
+                                    <button type="button" class="btn btn-outline-primary add-related-to-cart" data-book-id="{{ related_book.id }}">
+                                        <i class="fas fa-cart-plus me-2"></i> Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Book Preview Modal -->
+<div class="modal fade preview-modal" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="previewModalLabel">{{ book.title }} - Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="preview-content">
+                    <div class="preview-page">
+                        <h4 class="mb-4">Chapter 1: Introduction</h4>
+                        <p>Chapters analysis, not available right now </p>
+                        
+                        <blockquote class="blockquote">
+                            <p>"It is not what we don't have, but what we are given that we do not know how to use"</p>
+                            <footer class="blockquote-footer">Olawale Kolawole.</footer>
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="addToCartFromPreview" data-book-id="{{ book.id }}">
+                    <i class="fas fa-cart-plus me-2"></i> Add to Cart
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notify Modal -->
+<div class="modal fade" id="notifyModal" tabindex="-1" aria-labelledby="notifyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="notifyModalLabel">Get Notified</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Enter your email address to be notified when this book becomes available:</p>
+                <form id="notifyForm">
+                    <div class="mb-3">
+                        <label for="notifyEmail" class="form-label">Email address</label>
+                        <input type="email" class="form-control" id="notifyEmail" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="submitNotify">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cart Notification -->
+<div class="cart-notification" id="cartNotification">
+    <i class="fas fa-check-circle me-2"></i> <span id="notificationText">Item added to cart!</span>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Quantity controls
+        const quantityInput = document.getElementById('quantity');
+        const decreaseBtn = document.getElementById('decreaseQuantity');
+        const increaseBtn = document.getElementById('increaseQuantity');
+        
+        if (quantityInput && decreaseBtn && increaseBtn) {
+            decreaseBtn.addEventListener('click', function() {
+                const currentValue = parseInt(quantityInput.value);
+                if (currentValue > 1) {
+                    quantityInput.value = currentValue - 1;
+                }
+            });
+            
+            increaseBtn.addEventListener('click', function() {
+                const currentValue = parseInt(quantityInput.value);
+                quantityInput.value = currentValue + 1;
+            });
+            
+            // Validate quantity input
+            quantityInput.addEventListener('change', function() {
+                if (this.value < 1) {
+                    this.value = 1;
+                }
+            });
+            
+            // Prevent form submission when pressing Enter in quantity input
+            quantityInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        }
+        
+        // Add to cart button
+        const addToCartBtn = document.getElementById('addToCartBtn');
+        if (addToCartBtn) {
+            addToCartBtn.addEventListener('click', function() {
+                // Add animation
+                this.classList.add('added-to-cart');
+                setTimeout(() => {
+                    this.classList.remove('added-to-cart');
+                }, 500);
+                
+                // Get book ID and quantity
+                const bookId = {{ book.id }};
+                const quantity = document.getElementById('quantity').value;
+                
+                // Send AJAX request to add to cart
+                addToCart(bookId, quantity);
+            });
+        }
+        
+        // Buy now button
+        const buyNowBtn = document.getElementById('buyNowBtn');
+        if (buyNowBtn) {
+            buyNowBtn.addEventListener('click', function() {
+                // Get book ID and quantity
+                const bookId = {{ book.id }};
+                const quantity = document.getElementById('quantity').value;
+                
+                // Add to cart and redirect to checkout
+                addToCart(bookId, quantity, true);
+            });
+        }
+        
+        // Add to cart from preview modal
+        const addToCartFromPreview = document.getElementById('addToCartFromPreview');
+        if (addToCartFromPreview) {
+            addToCartFromPreview.addEventListener('click', function() {
+                const bookId = this.getAttribute('data-book-id');
+                addToCart(bookId, 1);
+                
+                // Close the modal
+                const previewModal = bootstrap.Modal.getInstance(document.getElementById('previewModal'));
+                previewModal.hide();
+            });
+        }
+        
+        // Add related books to cart
+        document.querySelectorAll('.add-related-to-cart').forEach(button => {
+            button.addEventListener('click', function() {
+                const bookId = this.getAttribute('data-book-id');
+                
+                // Add animation
+                this.classList.add('added-to-cart');
+                setTimeout(() => {
+                    this.classList.remove('added-to-cart');
+                }, 500);
+                
+                // Add to cart
+                addToCart(bookId, 1);
+            });
+        });
+        
+        // Wishlist button
+        const wishlistBtn = document.getElementById('wishlistBtn');
+        if (wishlistBtn) {
+            wishlistBtn.addEventListener('click', function() {
+                // Toggle heart icon
+                const heartIcon = this.querySelector('i');
+                heartIcon.classList.toggle('fas');
+                heartIcon.classList.toggle('far');
+                
+                // Show notification
+                showNotification('Added to wishlist!');
+            });
+        }
+        
+        // Notify button
+        const notifyBtn = document.getElementById('notifyBtn');
+        if (notifyBtn) {
+            notifyBtn.addEventListener('click', function() {
+                const notifyModal = new bootstrap.Modal(document.getElementById('notifyModal'));
+                notifyModal.show();
+            });
+            
+            // Submit notify form
+            const submitNotifyBtn = document.getElementById('submitNotify');
+            if (submitNotifyBtn) {
+                submitNotifyBtn.addEventListener('click', function() {
+                    const email = document.getElementById('notifyEmail').value;
+                    if (!email) {
+                        alert('Please enter your email address');
+                        return;
+                    }
+                    
+                    // Here you would normally send an AJAX request to save the email
+                    // For now, we'll just show a success message and close the modal
+                    
+                    // Close the modal
+                    const notifyModal = bootstrap.Modal.getInstance(document.getElementById('notifyModal'));
+                    notifyModal.hide();
+                    
+                    // Show notification
+                    showNotification('You will be notified when this book is available!');
+                    
+                    // Reset the form
+                    document.getElementById('notifyForm').reset();
+                });
+            }
+        }
+        
+        // Rating stars in review form
+        const ratingStars = document.querySelectorAll('.rating-star');
+        const ratingInput = document.getElementById('id_rating');
+        
+        if (ratingStars.length > 0 && ratingInput) {
+            ratingStars.forEach(star => {
+                star.addEventListener('mouseover', function() {
+                    const rating = parseInt(this.getAttribute('data-rating'));
+                    highlightStars(rating);
+                });
+                
+                star.addEventListener('mouseout', function() {
+                    const currentRating = parseInt(ratingInput.value) || 0;
+                    highlightStars(currentRating);
+                });
+                
+                star.addEventListener('click', function() {
+                    const rating = parseInt(this.getAttribute('data-rating'));
+                    ratingInput.value = rating;
+                    highlightStars(rating);
+                });
+            });
+            
+            // Initialize stars based on any existing rating
+            const initialRating = parseInt(ratingInput.value) || 0;
+            highlightStars(initialRating);
+        }
+        
+        function highlightStars(rating) {
+            ratingStars.forEach(star => {
+                const starRating = parseInt(star.getAttribute('data-rating'));
+                if (starRating <= rating) {
+                    star.classList.remove('far');
+                    star.classList.add('fas');
+                    star.classList.add('text-warning');
+                } else {
+                    star.classList.remove('fas');
+                    star.classList.remove('text-warning');
+                    star.classList.add('far');
+                }
+            });
+        }
+    });
+    
+    // Function to add item to cart via AJAX
+    function addToCart(bookId, quantity, redirectToCheckout = false) {
+        const csrfToken = getCookie('csrftoken');
+        
+        fetch('{% url "cart_add_ajax" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({
+                book_id: bookId,
+                quantity: quantity
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Update cart count in navbar
+                const navCartCount = document.querySelector('.cart-count');
+                if (navCartCount) {
+                    navCartCount.textContent = data.cart_count;
+                    navCartCount.style.display = 'flex';
+                }
+                
+                if (redirectToCheckout) {
+                    // Redirect to checkout page
+                    window.location.href = '{% url "payments:checkout" %}';
+                } else {
+                    // Show notification
+                    showNotification(`Added #{quantity} item(s) to cart!`);
+                }
+            } else {
+                showNotification('Error adding to cart: ' + (data.error || 'Unknown error'), true);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Error adding to cart. Please try again.', true);
+        });
+    }
+    
+    // Function to show notification
+    function showNotification(message, isError = false) {
+        const notification = document.getElementById('cartNotification');
+        const notificationText = document.getElementById('notificationText');
+        
+        notificationText.textContent = message;
+        
+        if (isError) {
+            notification.style.backgroundColor = '#dc3545';
+        } else {
+            notification.style.backgroundColor = '#28a745';
+        }
+        
+        notification.classList.add('show');
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+        }, 3000);
+    }
+    
+    // Function to get CSRF token from cookies
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

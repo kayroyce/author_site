@@ -1,0 +1,562 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout | Olawale Kolawole{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-header {
+        background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .checkout-progress {
+        margin-bottom: 3rem;
+    }
+    
+    .checkout-progress .progress {
+        height: 8px;
+        background-color: #e9ecef;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+    }
+    
+    .checkout-progress .progress-bar {
+        background-color: #2575fc;
+    }
+    
+    .checkout-steps {
+        display: flex;
+        justify-content: space-between;
+    }
+    
+    .checkout-step {
+        text-align: center;
+        width: 33.333%;
+        position: relative;
+    }
+    
+    .checkout-step.active .step-number {
+        background-color: #2575fc;
+        color: white;
+    }
+    
+    .checkout-step.completed .step-number {
+        background-color: #28a745;
+        color: white;
+    }
+    
+    .step-number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #e9ecef;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        font-weight: 600;
+    }
+    
+    .step-label {
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .checkout-section {
+        margin-bottom: 2rem;
+    }
+    
+    .checkout-summary {
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+    }
+    
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+    }
+    
+    .summary-total {
+        font-size: 1.25rem;
+        font-weight: 600;
+        border-top: 1px solid #dee2e6;
+        padding-top: 0.75rem;
+        margin-top: 0.75rem;
+    }
+    
+    .order-item {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+    }
+    
+    .payment-method {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .payment-method:hover {
+        border-color: #2575fc;
+        background-color: rgba(37, 117, 252, 0.05);
+    }
+    
+    .payment-method.selected {
+        border-color: #2575fc;
+        background-color: rgba(37, 117, 252, 0.05);
+    }
+    
+    .payment-method-icon {
+        font-size: 1.5rem;
+        margin-right: 1rem;
+        color: #2575fc;
+    }
+    
+    .payment-method-details {
+        flex-grow: 1;
+    }
+    
+    .same-as-shipping {
+        margin-bottom: 1rem;
+    }
+    
+    .billing-address-toggle {
+        cursor: pointer;
+    }
+    
+    .billing-address-fields {
+        display: none;
+    }
+    
+    .billing-address-fields.show {
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="checkout-header text-center">
+        <h1 class="h2 mb-0">Checkout</h1>
+    </div>
+    
+    <!-- Checkout Progress -->
+    <div class="checkout-progress">
+        <div class="progress">
+            <div class="progress-bar" role="progressbar" style="width: 66.666%;" aria-valuenow="66.666" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        <div class="checkout-steps">
+            <div class="checkout-step completed">
+                <div class="step-number">1</div>
+                <div class="step-label">Shopping Cart</div>
+            </div>
+            <div class="checkout-step active">
+                <div class="step-number">2</div>
+                <div class="step-label">Checkout</div>
+            </div>
+            <div class="checkout-step">
+                <div class="step-number">3</div>
+                <div class="step-label">Confirmation</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <form method="post" action="{% url 'payments:place_order' %}" id="checkoutForm">
+                {% csrf_token %}
+                
+                <div class="checkout-section">
+                    <h4 class="mb-3">Contact Information</h4>
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="firstName" class="form-label">First name</label>
+                                    <input type="text" class="form-control" id="firstName" name="first_name" value="{{ initial_data.first_name }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="lastName" class="form-label">Last name</label>
+                                    <input type="text" class="form-control" id="lastName" name="last_name" value="{{ initial_data.last_name }}" required>
+                                </div>
+                                <div class="col-md-8">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="email" name="email" value="{{ initial_data.email }}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="phone" class="form-label">Phone (optional)</label>
+                                    <input type="tel" class="form-control" id="phone" name="phone">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="checkout-section">
+                    <h4 class="mb-3">Shipping Information</h4>
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label for="shipping_address" class="form-label">Address</label>
+                                    <input type="text" class="form-control" id="shipping_address" name="shipping_address" placeholder="1234 Main St" required>
+                                </div>
+                                <div class="col-12">
+                                    <label for="shipping_address2" class="form-label">Address 2 (optional)</label>
+                                    <input type="text" class="form-control" id="shipping_address2" name="shipping_address2" placeholder="Apartment or suite">
+                                </div>
+                                <div class="col-md-5">
+                                    <label for="shipping_country" class="form-label">Country</label>
+                                    <select class="form-select" id="shipping_country" name="shipping_country" required>
+                                        <option value="">Choose...</option>
+                                        <option value="US">United States</option>
+                                        <option value="NG">Nigeria</option>
+                                        <option value="CA">Canada</option>
+                                        <option value="UK">United Kingdom</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="shipping_state" class="form-label">State</label>
+                                    <input type="text" class="form-control" id="shipping_state" name="shipping_state" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="shipping_zip" class="form-label">Zip</label>
+                                    <input type="text" class="form-control" id="shipping_zip" name="shipping_zip" required>
+                                </div>
+                                <div class="col-md-8">
+                                    <label for="shipping_city" class="form-label">City</label>
+                                    <input type="text" class="form-control" id="shipping_city" name="shipping_city" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="shipping_method" class="form-label">Shipping Method</label>
+                                    <select class="form-select" id="shipping_method" name="shipping_method" required>
+                                        <option value="STANDARD" {% if shipping_method == 'STANDARD' %}selected{% endif %}>Standard Shipping (Free)</option>
+                                        <option value="EXPRESS" {% if shipping_method == 'EXPRESS' %}selected{% endif %}>Express Shipping ($10.00)</option>
+                                        <option value="NEXT_DAY" {% if shipping_method == 'NEXT_DAY' %}selected{% endif %}>Next Day Delivery ($20.00)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="checkout-section">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Billing Information</h4>
+                        <div class="form-check same-as-shipping">
+                            <input class="form-check-input" type="checkbox" id="sameAsShipping" checked>
+                            <label class="form-check-label billing-address-toggle" for="sameAsShipping">
+                                Same as shipping address
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="billing-address-fields">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label for="billing_address" class="form-label">Address</label>
+                                        <input type="text" class="form-control" id="billing_address" name="billing_address" placeholder="1234 Main St">
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="billing_address2" class="form-label">Address 2 (optional)</label>
+                                        <input type="text" class="form-control" id="billing_address2" name="billing_address2" placeholder="Apartment or suite">
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label for="billing_country" class="form-label">Country</label>
+                                        <select class="form-select" id="billing_country" name="billing_country">
+                                            <option value="">Choose...</option>
+                                            <option value="US">United States</option>
+                                            <option value="NG">Nigeria</option>
+                                            <option value="CA">Canada</option>
+                                            <option value="UK">United Kingdom</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="billing_state" class="form-label">State</label>
+                                        <input type="text" class="form-control" id="billing_state" name="billing_state">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="billing_zip" class="form-label">Zip</label>
+                                        <input type="text" class="form-control" id="billing_zip" name="billing_zip">
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label for="billing_city" class="form-label">City</label>
+                                        <input type="text" class="form-control" id="billing_city" name="billing_city">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="checkout-section">
+                    <h4 class="mb-3">Payment Method</h4>
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="payment-method selected" data-payment="CREDIT_CARD">
+                                <input type="radio" name="payment_method" id="credit_card" value="CREDIT_CARD" class="d-none" checked>
+                                <div class="payment-method-icon">
+                                    <i class="fas fa-credit-card"></i>
+                                </div>
+                                <div class="payment-method-details">
+                                    <h6 class="mb-0">Credit Card</h6>
+                                    <p class="text-muted mb-0 small">Pay securely with your credit card</p>
+                                </div>
+                            </div>
+                            
+                            <div class="payment-method" data-payment="PAYSTACK">
+                                <input type="radio" name="payment_method" id="paystack" value="PAYSTACK" class="d-none">
+                                <div class="payment-method-icon">
+                                    <i class="fas fa-credit-card"></i>
+                                </div>
+                                <div class="payment-method-details">
+                                    <h6 class="mb-0">Paystack</h6>
+                                    <p class="text-muted mb-0 small">Pay with your debit/credit card via Paystack</p>
+                                </div>
+                            </div>
+                            
+                            <div class="payment-method" data-payment="USSD">
+                                <input type="radio" name="payment_method" id="ussd" value="USSD" class="d-none">
+                                <div class="payment-method-icon">
+                                    <i class="fas fa-mobile-alt"></i>
+                                </div>
+                                <div class="payment-method-details">
+                                    <h6 class="mb-0">USSD Payment</h6>
+                                    <p class="text-muted mb-0 small">Pay using USSD code from your bank</p>
+                                </div>
+                            </div>
+                            
+                            <div class="payment-method" data-payment="BANK_TRANSFER">
+                                <input type="radio" name="payment_method" id="bank_transfer" value="BANK_TRANSFER" class="d-none">
+                                <div class="payment-method-icon">
+                                    <i class="fas fa-university"></i>
+                                </div>
+                                <div class="payment-method-details">
+                                    <h6 class="mb-0">Bank Transfer</h6>
+                                    <p class="text-muted mb-0 small">Pay directly from your bank account</p>
+                                </div>
+                            </div>
+                            
+                            <div class="payment-method" data-payment="CASH_ON_DELIVERY">
+                                <input type="radio" name="payment_method" id="cash_on_delivery" value="CASH_ON_DELIVERY" class="d-none">
+                                <div class="payment-method-icon">
+                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <div class="payment-method-details">
+                                    <h6 class="mb-0">Cash on Delivery</h6>
+                                    <p class="text-muted mb-0 small">Pay when you receive your order</p>
+                                </div>
+                            </div>
+                            
+                            <div id="credit-card-fields" class="mt-4">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="cc-name" class="form-label">Name on card</label>
+                                        <input type="text" class="form-control" id="cc-name" placeholder="">
+                                        <small class="text-muted">Full name as displayed on card</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="cc-number" class="form-label">Credit card number</label>
+                                        <input type="text" class="form-control" id="cc-number" placeholder="">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="cc-expiration" class="form-label">Expiration</label>
+                                        <input type="text" class="form-control" id="cc-expiration" placeholder="MM/YY">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="cc-cvv" class="form-label">CVV</label>
+                                        <input type="text" class="form-control" id="cc-cvv" placeholder="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary btn-lg w-100 mb-4" type="submit">
+                    <i class="fas fa-lock me-2"></i> Place Order
+                </button>
+            </form>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="checkout-summary mb-4">
+                <h4 class="mb-4">Order Summary</h4>
+                
+                <div class="order-items mb-4">
+                    {% for item in cart %}
+                        <div class="order-item">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-0">{{ item.book.title }}</h6>
+                                    <small class="text-muted">Qty: {{ item.quantity }}</small>
+                                </div>
+                                <span>${{ item.total_price }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="summary-item">
+                    <span>Subtotal</span>
+                    <span>${{ subtotal }}</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span>Shipping</span>
+                    <span id="summary-shipping">
+                        {% if shipping_cost > 0 %}
+                            ${{ shipping_cost }}
+                        {% else %}
+                            Free
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <div class="summary-item">
+                    <span>Tax (10%)</span>
+                    <span>${{ tax }}</span>
+                </div>
+                
+                <div class="summary-item summary-total">
+                    <span>Total</span>
+                    <span id="summary-total">${{ total }}</span>
+                </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Need Help?</h5>
+                    <p class="mb-2"><i class="fas fa-phone-alt me-2"></i> +234 (803) 062-5338</p>
+                    <p class="mb-0"><i class="fas fa-envelope me-2"></i> support@pastorkay.com</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle billing address toggle
+        const sameAsShippingCheckbox = document.getElementById('sameAsShipping');
+        const billingAddressFields = document.querySelector('.billing-address-fields');
+        
+        sameAsShippingCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                billingAddressFields.classList.remove('show');
+            } else {
+                billingAddressFields.classList.add('show');
+            }
+        });
+        
+        // Handle payment method selection
+        document.querySelectorAll('.payment-method').forEach(method => {
+            method.addEventListener('click', function() {
+                // Update selected class
+                document.querySelectorAll('.payment-method').forEach(m => {
+                    m.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                
+                // Check the radio button
+                const radio = this.querySelector('input[type="radio"]');
+                radio.checked = true;
+                
+                // Show/hide credit card fields
+                const creditCardFields = document.getElementById('credit-card-fields');
+                if (radio.value === 'CREDIT_CARD') {
+                    creditCardFields.style.display = 'block';
+                } else {
+                    creditCardFields.style.display = 'none';
+                }
+            });
+        });
+        
+        // Handle shipping method change
+        document.getElementById('shipping_method').addEventListener('change', function() {
+            updateShippingSummary(this.value);
+        });
+        
+        // Form validation
+        document.getElementById('checkoutForm').addEventListener('submit', function(event) {
+            const form = this;
+            
+            // Basic validation
+            const requiredFields = form.querySelectorAll('[required]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    field.classList.add('is-invalid');
+                } else {
+                    field.classList.remove('is-invalid');
+                }
+            });
+            
+            // Credit card validation if credit card payment is selected
+            if (document.getElementById('credit_card').checked) {
+                const ccFields = ['cc-name', 'cc-number', 'cc-expiration', 'cc-cvv'];
+                
+                ccFields.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (!field.value.trim()) {
+                        isValid = false;
+                        field.classList.add('is-invalid');
+                    } else {
+                        field.classList.remove('is-invalid');
+                    }
+                });
+            }
+            
+            if (!isValid) {
+                event.preventDefault();
+                alert('Please fill in all required fields');
+            }
+        });
+    });
+    
+    // Function to update shipping summary
+    function updateShippingSummary(shippingMethod) {
+        let shippingCost = 0;
+        let shippingText = 'Free';
+        
+        if (shippingMethod === 'EXPRESS') {
+            shippingCost = 10;
+            shippingText = '$10.00';
+        } else if (shippingMethod === 'NEXT_DAY') {
+            shippingCost = 20;
+            shippingText = '$20.00';
+        }
+        
+        // Update shipping cost display
+        document.getElementById('summary-shipping').textContent = shippingText;
+        
+        // Update total
+        const subtotal = {{ subtotal }};
+        const tax = {{ tax }};
+        const total = subtotal + tax + shippingCost;
+        
+        document.getElementById('summary-total').textContent = `$${total.toFixed(2)}`;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Morning Dose Devotionals{% endblock %}
+
+{% block extra_css %}
+<style>
+    .devotional-list-header {
+        background-color: #f8f9fa;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+    }
+    
+    .devotional-card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+        overflow: hidden;
+    }
+    
+    .devotional-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .devotional-card .card-img-top {
+        height: 200px;
+        object-fit: cover;
+    }
+    
+    .devotional-card .card-body {
+        padding: 1.5rem;
+    }
+    
+    .devotional-card .card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+    
+    .devotional-card .card-footer {
+        background-color: transparent;
+        border-top: none;
+        padding: 0 1.5rem 1.5rem;
+    }
+    
+    .date-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background-color: #2575fc;
+        color: white;
+        font-size: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 30px;
+    }
+    
+    .audio-badge {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background-color: #2575fc;
+        color: white;
+        font-size: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .audio-badge i {
+        font-size: 0.8rem;
+    }
+    
+    .filter-section {
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+    }
+    
+    .pagination {
+        margin-top: 2rem;
+    }
+    
+    .pagination .page-item.active .page-link {
+        background-color: #2575fc;
+        border-color: #2575fc;
+    }
+    
+    .pagination .page-link {
+        color: #2575fc;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Morning Dose Devotionals</h1>
+        <a href="{% url 'morning_dose_archive' %}" class="btn btn-outline-primary">
+        <i class="fas fa-archive me-2"></i> Archive View
+    </a>
+</div>
+
+<div class="container">
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="audioFilter" name="has_audio" value="1" {% if request.GET.has_audio %}checked{% endif %}>
+                    <label class="form-check-label" for="audioFilter">
+                        <i class="fas fa-headphones me-2"></i> Show only devotionals with audio
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+                {% if request.GET %}
+                    <a href="{% url 'morning_dose_list' %}" class="btn btn-outline-secondary ms-2">Clear Filters</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+    
+    <!-- Devotionals Grid -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+        {% for devotional in devotionals %}
+            <div class="col">
+                <div class="devotional-card card">
+                    <div class="position-relative">
+                        {% if devotional.featured_image %}
+                            <img src="{{ devotional.featured_image.url }}" class="card-img-top" alt="{{ devotional.title }}">
+                        {% else %}
+                            <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="{{ devotional.title }}">
+                        {% endif %}
+                        <span class="date-badge">{{ devotional.created_at|date:"M d, Y" }}</span>
+                        {% if devotional.has_audio %}
+                        <span class="audio-badge">
+                            <i class="fas fa-headphones"></i> Audio
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ devotional.title }}</h5>
+                        <p class="text-primary fw-bold">{{ devotional.bible_passage }}</p>
+                        <p class="card-text">{{ devotional.daily_verse|truncatechars:100 }}</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'morning_dose_detail' devotional.id %}" class="btn btn-sm btn-outline-primary">Read More</a>
+                            {% if devotional.has_audio %}
+                            <a href="{% url 'morning_dose_detail' devotional.id %}#audio-player" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-play me-1"></i> Listen
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-book-open fa-3x mb-3 text-muted"></i>
+                <h3>No devotionals found</h3>
+                <p class="text-muted">Check back soon for new devotionals.</p>
+            </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if devotionals.has_other_pages %}
+    <nav aria-label="Devotional pagination">
+        <ul class="pagination justify-content-center">
+            {% if devotionals.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if request.GET.has_audio %}&has_audio={{ request.GET.has_audio }}{% endif %}" aria-label="First">
+                        <span aria-hidden="true">&laquo;&laquo;</span>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ devotionals.previous_page_number }}{% if request.GET.has_audio %}&has_audio={{ request.GET.has_audio }}{% endif %}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" aria-label="First">
+                        <span aria-hidden="true">&laquo;&laquo;</span>
+                    </a>
+                </li>
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+            {% endif %}
+            
+            {% for i in devotionals.paginator.page_range %}
+                {% if devotionals.number == i %}
+                    <li class="page-item active"><a class="page-link" href="#">{{ i }}</a></li>
+                {% elif i > devotionals.number|add:'-3' and i < devotionals.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ i }}{% if request.GET.has_audio %}&has_audio={{ request.GET.has_audio }}{% endif %}">{{ i }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if devotionals.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ devotionals.next_page_number }}{% if request.GET.has_audio %}&has_audio={{ request.GET.has_audio }}{% endif %}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ devotionals.paginator.num_pages }}{% if request.GET.has_audio %}&has_audio={{ request.GET.has_audio }}{% endif %}" aria-label="Last">
+                        <span aria-hidden="true">&raquo;&raquo;</span>
+                    </a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" aria-label="Last">
+                        <span aria-hidden="true">&raquo;&raquo;</span>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

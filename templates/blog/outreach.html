@@ -1,0 +1,969 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Outreach Programs - {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-blue: #2563eb;
+        --secondary-blue: #1e40af;
+        --light-blue: #dbeafe;
+        --accent-orange: #f59e0b;
+        --text-gray: #374151;
+        --light-gray: #f9fafb;
+        --border-gray: #e5e7eb;
+        --success-green: #10b981;
+        --warning-yellow: #f59e0b;
+        --danger-red: #ef4444;
+    }
+
+    .hero-section {
+        background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+        color: white;
+        padding: 3rem 0 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.08'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .hero-stat {
+        text-align: center;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .hero-stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        color: var(--accent-orange);
+    }
+
+    .hero-stat-label {
+        font-size: 0.8rem;
+        opacity: 0.9;
+    }
+
+    .section-header {
+        text-align: center;
+        margin: 3rem 0 2rem;
+    }
+
+    .section-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-gray);
+        margin-bottom: 0.75rem;
+    }
+
+    .section-subtitle {
+        font-size: 1.1rem;
+        color: #6b7280;
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    /* COMPACT PROGRAMS GRID */
+    .programs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Reduced from 380px */
+        gap: 1.5rem; /* Reduced from 2rem */
+        margin-bottom: 3rem; /* Reduced from 4rem */
+    }
+
+    .program-card {
+        background: white;
+        border-radius: 16px; /* Reduced from 20px */
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Reduced shadow */
+        transition: all 0.3s ease; /* Faster transition */
+        border: 1px solid var(--border-gray);
+        position: relative;
+    }
+
+    .program-card:hover {
+        transform: translateY(-8px); /* Reduced from -12px */
+        box-shadow: 0 15px 30px -8px rgba(0, 0, 0, 0.15); /* Reduced shadow */
+    }
+
+    .program-header {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+        color: white;
+        padding: 1.5rem 1.5rem; /* Reduced from 2.5rem 2rem */
+        position: relative;
+        overflow: hidden;
+    }
+
+    .program-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+        transform: rotate(45deg);
+    }
+
+    .program-icon {
+        width: 45px; /* Reduced from 60px */
+        height: 45px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem; /* Reduced from 1.5rem */
+        font-size: 1.2rem; /* Reduced from 1.5rem */
+    }
+
+    .program-title {
+        font-size: 1.3rem; /* Reduced from 1.6rem */
+        font-weight: 700;
+        margin-bottom: 0.25rem; /* Reduced from 0.5rem */
+        position: relative;
+        z-index: 1;
+    }
+
+    .program-subtitle {
+        opacity: 0.9;
+        font-size: 0.9rem; /* Reduced from 1rem */
+        position: relative;
+        z-index: 1;
+    }
+
+    .program-content {
+        padding: 1.5rem; /* Reduced from 2rem */
+    }
+
+    .program-description {
+        color: var(--text-gray);
+        margin-bottom: 1.5rem; /* Reduced from 2rem */
+        line-height: 1.6;
+        font-size: 0.9rem; /* Slightly smaller */
+    }
+
+    .program-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem; /* Reduced from 1rem */
+        margin-bottom: 1.5rem; /* Reduced from 2rem */
+    }
+
+    .program-stat {
+        text-align: center;
+        padding: 0.75rem; /* Reduced from 1rem */
+        background: var(--light-gray);
+        border-radius: 8px; /* Reduced from 10px */
+    }
+
+    .program-stat-number {
+        font-size: 1.25rem; /* Reduced from 1.5rem */
+        font-weight: 700;
+        color: var(--primary-blue);
+        margin-bottom: 0.25rem;
+    }
+
+    .program-stat-label {
+        font-size: 0.75rem; /* Reduced from 0.8rem */
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .upcoming-events {
+        margin-bottom: 1.5rem; /* Reduced from 2rem */
+    }
+
+    .events-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem; /* Reduced from 1rem */
+        color: var(--primary-blue);
+        font-weight: 600;
+        font-size: 0.9rem; /* Slightly smaller */
+    }
+
+    .event-item {
+        background: linear-gradient(135deg, var(--light-blue), #f0f9ff);
+        border-radius: 10px; /* Reduced from 12px */
+        padding: 1rem; /* Reduced from 1.25rem */
+        margin-bottom: 0.5rem; /* Reduced from 0.75rem */
+        border-left: 3px solid var(--accent-orange); /* Reduced from 4px */
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .event-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
+        transform: translateX(-100%);
+        transition: transform 0.6s ease;
+    }
+
+    .event-item:hover::before {
+        transform: translateX(100%);
+    }
+
+    .event-item:hover {
+        background: linear-gradient(135deg, #dbeafe, #e0f2fe);
+        border-left-color: var(--primary-blue);
+        transform: translateX(3px); /* Reduced from 5px */
+    }
+
+    .event-name {
+        font-weight: 600;
+        color: var(--text-gray);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.9rem; /* Slightly smaller */
+    }
+
+    .event-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        font-size: 0.8rem; /* Reduced from 0.875rem */
+        color: #6b7280;
+    }
+
+    .event-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .status-badge {
+        padding: 0.2rem 0.6rem; /* Reduced from 0.25rem 0.75rem */
+        border-radius: 10px; /* Reduced from 12px */
+        font-size: 0.7rem; /* Reduced from 0.75rem */
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-scheduled {
+        background: var(--success-green);
+        color: white;
+    }
+
+    .status-ongoing {
+        background: var(--warning-yellow);
+        color: white;
+    }
+
+    .status-completed {
+        background: #6b7280;
+        color: white;
+    }
+
+    .status-cancelled {
+        background: var(--danger-red);
+        color: white;
+    }
+
+    .program-actions {
+        display: flex;
+        gap: 0.75rem; /* Reduced from 1rem */
+    }
+
+    .btn-program {
+        flex: 1;
+        padding: 0.6rem 1rem; /* Reduced from 0.75rem 1.5rem */
+        border-radius: 8px; /* Reduced from 10px */
+        text-decoration: none;
+        font-weight: 600;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem; /* Reduced from 0.5rem */
+        font-size: 0.85rem; /* Slightly smaller */
+    }
+
+    .btn-primary {
+        background: var(--primary-blue);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--secondary-blue);
+        transform: translateY(-2px);
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: var(--primary-blue);
+        border: 2px solid var(--primary-blue);
+    }
+
+    .btn-outline:hover {
+        background: var(--primary-blue);
+        color: white;
+        text-decoration: none;
+    }
+
+    .media-showcase {
+        background: var(--light-gray);
+        padding: 3rem 0; /* Reduced from 4rem */
+        margin: 3rem 0; /* Reduced from 4rem */
+    }
+
+    .media-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Reduced from 280px */
+        gap: 1.25rem; /* Reduced from 1.5rem */
+    }
+
+    .media-item {
+        background: white;
+        border-radius: 12px; /* Reduced from 16px */
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Reduced shadow */
+        transition: all 0.3s ease;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .media-item:hover {
+        transform: translateY(-6px); /* Reduced from -8px */
+        box-shadow: 0 15px 20px -5px rgba(0, 0, 0, 0.1); /* Reduced shadow */
+    }
+
+    .media-thumbnail {
+        width: 100%;
+        height: 160px; /* Reduced from 200px */
+        object-fit: cover;
+        position: relative;
+    }
+
+    .media-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.7) 100%);
+        display: flex;
+        align-items: flex-end;
+        padding: 0.75rem; /* Reduced from 1rem */
+        color: white;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .media-item:hover .media-overlay {
+        opacity: 1;
+    }
+
+    .media-type-badge {
+        position: absolute;
+        top: 0.75rem; /* Reduced from 1rem */
+        right: 0.75rem;
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 0.4rem; /* Reduced from 0.5rem */
+        border-radius: 50%;
+        font-size: 0.8rem; /* Reduced from 0.875rem */
+    }
+
+    .media-info {
+        padding: 1rem; /* Reduced from 1.5rem */
+    }
+
+    .media-title {
+        font-weight: 600;
+        color: var(--text-gray);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem; /* Slightly smaller */
+    }
+
+    .media-meta {
+        font-size: 0.8rem; /* Reduced from 0.875rem */
+        color: #6b7280;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem; /* Reduced from 1rem */
+    }
+
+    /* COMPACT QUICK ACCESS SECTION */
+    .quick-access {
+        background: white;
+        padding: 2.5rem 0; /* Reduced from 3rem */
+        border-top: 1px solid var(--border-gray);
+        border-bottom: 1px solid var(--border-gray);
+    }
+
+    .quick-access-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Reduced from 250px */
+        gap: 1.5rem; /* Reduced from 2rem */
+    }
+
+    .quick-access-card {
+        background: var(--light-gray);
+        padding: 1.5rem; /* Reduced from 2rem */
+        border-radius: 12px; /* Reduced from 16px */
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .quick-access-card:hover {
+        background: var(--light-blue);
+        border-color: var(--primary-blue);
+        transform: translateY(-4px); /* Reduced from -5px */
+    }
+
+    .quick-access-icon {
+        width: 45px; /* Reduced from 60px */
+        height: 45px;
+        background: var(--primary-blue);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.75rem; /* Reduced from 1rem */
+        font-size: 1.2rem; /* Reduced from 1.5rem */
+    }
+
+    .quick-access-title {
+        font-size: 1.1rem; /* Reduced from 1.25rem */
+        font-weight: 600;
+        color: var(--text-gray);
+        margin-bottom: 0.4rem; /* Reduced from 0.5rem */
+    }
+
+    .quick-access-desc {
+        color: #6b7280;
+        margin-bottom: 1rem; /* Reduced from 1.5rem */
+        font-size: 0.85rem; /* Slightly smaller */
+        line-height: 1.5;
+    }
+
+    .quick-access-link {
+        color: var(--primary-blue);
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem; /* Reduced from 0.5rem */
+        font-size: 0.85rem; /* Slightly smaller */
+    }
+
+    .quick-access-link:hover {
+        color: var(--secondary-blue);
+        text-decoration: none;
+    }
+
+    .cta-section {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+        color: white;
+        padding: 4rem 0; /* Reduced from 5rem */
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M20 20c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10zm10 0c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10z'/%3E%3C/g%3E%3C/svg%3E") repeat;
+    }
+
+    .cta-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .cta-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .cta-button {
+        background: var(--accent-orange);
+        color: white;
+        padding: 0.9rem 1.75rem; /* Slightly reduced */
+        border-radius: 10px; /* Reduced from 12px */
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        border: 2px solid var(--accent-orange);
+        font-size: 0.9rem; /* Slightly smaller */
+    }
+
+    .cta-button:hover {
+        background: #d97706;
+        transform: translateY(-3px);
+        color: white;
+        text-decoration: none;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .cta-button-outline {
+        background: transparent;
+        color: white;
+        border: 2px solid white;
+    }
+
+    .cta-button-outline:hover {
+        background: white;
+        color: var(--primary-blue);
+    }
+
+    @media (max-width: 768px) {
+        .programs-grid {
+            grid-template-columns: 1fr;
+            gap: 1.25rem; /* Reduced from 1.5rem */
+        }
+        
+        .hero-section {
+            padding: 2rem 0 1rem;
+        }
+        
+        .section-title {
+            font-size: 1.75rem;
+        }
+        
+        .program-header {
+            padding: 1.25rem; /* Reduced */
+        }
+        
+        .program-content {
+            padding: 1.25rem; /* Reduced */
+        }
+        
+        .program-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .event-meta {
+            grid-template-columns: 1fr;
+        }
+        
+        .cta-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .program-actions {
+            flex-direction: column;
+        }
+
+        .hero-stats {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .quick-access-grid {
+            grid-template-columns: repeat(2, 1fr); /* 2 columns on mobile */
+            gap: 1rem;
+        }
+
+        .media-grid {
+            grid-template-columns: repeat(2, 1fr); /* 2 columns on mobile */
+            gap: 1rem;
+        }
+    }
+
+    .loading-skeleton {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+    }
+
+    @keyframes loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    .fade-in {
+        animation: fadeIn 0.6s ease-in;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section" style="background-image: url('https://images.unsplash.com/photo-1519791883288-dc8bd696e667?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1200&q=80');"> 
+    
+    <div class="container">
+        <div class="hero-content">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h1 class="display-5 fw-bold mb-3">Our Outreach Programs</h1>
+                    <p class="lead mb-3">
+                        Making a difference through faith, love, and action in communities worldwide.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-number">{{ programs.count }}+</div>
+                    <div class="hero-stat-label">Programs</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-number">{{ upcoming_events.count }}+</div>
+                    <div class="hero-stat-label">Events</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-number">{{ featured_media.count }}+</div>
+                    <div class="hero-stat-label">Media</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Programs Section -->
+    <div class="section-header">
+        <h2 class="section-title">Our Outreach Programs</h2>
+        <p class="section-subtitle">
+            Discover how we're making a difference through various ministry initiatives, 
+            each designed to meet specific needs and spread God's love in unique ways.
+        </p>
+    </div>
+
+    <div class="programs-grid fade-in">
+        {% for program in programs %}
+        <div class="program-card">
+            <div class="program-header">
+                <div class="program-icon">
+                    {% if program.icon %}
+                        <i class="{{ program.icon }}"></i>
+                    {% else %}
+                        <i class="fas fa-hands-helping"></i>
+                    {% endif %}
+                </div>
+                <h3 class="program-title">{{ program.name }}</h3>
+                <p class="program-subtitle">{{ program.short_description }}</p>
+            </div>
+            
+            <div class="program-content">
+                <p class="program-description">{{ program.description|truncatewords:20 }}</p>
+                
+                <div class="program-stats">
+                    <div class="program-stat">
+                        <div class="program-stat-number">{{ program.outreachevent_set.count }}</div>
+                        <div class="program-stat-label">Events</div>
+                    </div>
+                    <div class="program-stat">
+                        <div class="program-stat-number">{{ program.outreachmedia_set.count }}</div>
+                        <div class="program-stat-label">Media</div>
+                    </div>
+                    <div class="program-stat">
+                        <div class="program-stat-number">{{ program.volunteers_count|default:"25" }}</div>
+                        <div class="program-stat-label">Volunteers</div>
+                    </div>
+                </div>
+
+                {% if program.outreachevent_set.all %}
+                <div class="upcoming-events">
+                    <div class="events-header">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Recent Events</span>
+                    </div>
+                    
+                    {% for event in program.outreachevent_set.all|slice:":1" %}
+                    <div class="event-item">
+                        <div class="event-name">
+                            {{ event.name|truncatechars:25 }}
+                            <span class="status-badge status-{{ event.status }}">{{ event.get_status_display }}</span>
+                        </div>
+                        <div class="event-meta">
+                            <div class="event-meta-item">
+                                <i class="fas fa-clock"></i>
+                                {{ event.event_date|date:"M d, Y" }}
+                            </div>
+                            {% if event.location %}
+                            <div class="event-meta-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                {{ event.location|truncatechars:15 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="program-actions">
+                    <a href="{% url 'outreach_detail' program.slug %}" class="btn-program btn-primary">
+                        <i class="fas fa-info-circle"></i>
+                        Learn More
+                    </a>
+                    <a href="{% url 'contact' %}" class="btn-program btn-outline">
+                        <i class="fas fa-hands-helping"></i>
+                        Get Involved
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                No outreach programs available at the moment. Check back soon!
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Quick Access Section -->
+<div class="quick-access">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Explore More</h2>
+            <p class="section-subtitle">
+                Dive deeper into our outreach work through detailed views and media galleries.
+            </p>
+        </div>
+
+        <div class="quick-access-grid">
+            <div class="quick-access-card">
+                <div class="quick-access-icon">
+                    <i class="fas fa-images"></i>
+                </div>
+                <h3 class="quick-access-title">Media Gallery</h3>
+                <p class="quick-access-desc">
+                    Browse photos and videos from our outreach events.
+                </p>
+                <a href="{% url 'outreach_media' %}" class="quick-access-link">
+                    View All Media <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="quick-access-card">
+                <div class="quick-access-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h3 class="quick-access-title">Upcoming Events</h3>
+                <p class="quick-access-desc">
+                    See all scheduled outreach events and activities.
+                </p>
+                <a href="{% url 'outreach_media' %}?type=events" class="quick-access-link">
+                    View Events <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="quick-access-card">
+                <div class="quick-access-icon">
+                    <i class="fas fa-photo-video"></i>
+                </div>
+                <h3 class="quick-access-title">Photo Galleries</h3>
+                <p class="quick-access-desc">
+                    Explore curated collections from specific programs.
+                </p>
+                <a href="{% url 'outreach_galleries' %}" class="quick-access-link">
+                    Browse Galleries <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="quick-access-card">
+                <div class="quick-access-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3 class="quick-access-title">Get Involved</h3>
+                <p class="quick-access-desc">
+                    Learn how you can volunteer or support our efforts.
+                </p>
+                <a href="{% url 'contact' %}" class="quick-access-link">
+                    Join Us <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Media Showcase -->
+{% if featured_media %}
+<div class="media-showcase">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Recent Outreach Moments</h2>
+            <p class="section-subtitle">
+                See our outreach programs in action through photos and videos from recent events and activities.
+            </p>
+        </div>
+
+        <div class="media-grid">
+            {% for media in featured_media %}
+            <div class="media-item" onclick="window.location.href='{% url 'outreach_media' %}?id={{ media.id }}'">
+                {% if media.media_type == 'image' %}
+                    <img src="{{ media.image.url }}" alt="{{ media.title }}" class="media-thumbnail">
+                    <div class="media-type-badge">
+                        <i class="fas fa-image"></i>
+                    </div>
+                {% else %}
+                    {% if media.thumbnail %}
+                        <img src="{{ media.thumbnail.url }}" alt="{{ media.title }}" class="media-thumbnail">
+                    {% else %}
+                        <div class="media-thumbnail loading-skeleton"></div>
+                    {% endif %}
+                    <div class="media-type-badge">
+                        <i class="fas fa-play"></i>
+                    </div>
+                {% endif %}
+                
+                <div class="media-overlay">
+                    <div>
+                        <h5>{{ media.title }}</h5>
+                        <p>{{ media.program.name }}</p>
+                    </div>
+                </div>
+                
+                <div class="media-info">
+                    <h5 class="media-title">{{ media.title|truncatechars:25 }}</h5>
+                    <div class="media-meta">
+                        <span><i class="fas fa-calendar"></i> {{ media.capture_date|date:"M d, Y" }}</span>
+                        {% if media.location %}
+                        <span><i class="fas fa-map-marker-alt"></i> {{ media.location|truncatechars:12 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{% url 'outreach_media' %}" class="btn-program btn-primary">
+                <i class="fas fa-images"></i>
+                View All Media
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Call to Action -->
+<div class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <h2 class="display-5 fw-bold mb-3">Join Our Mission</h2>
+                    
+                    <div class="cta-buttons">
+                        <a href="{% url 'contact' %}" class="cta-button">
+                            <i class="fas fa-hands-helping"></i>
+                            Volunteer With Us
+                        </a>
+                        <a href="{% url 'donation' %}" class="cta-button cta-button-outline">
+                            <i class="fas fa-heart"></i>
+                            Support Our Work
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add fade-in animation to cards as they come into view
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    // Observe all program cards
+    document.querySelectorAll('.program-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+
+    // Observe media items
+    document.querySelectorAll('.media-item').forEach(item => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateY(30px)';
+        item.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(item);
+    });
+
+    // Add hover effects to quick access cards
+    document.querySelectorAll('.quick-access-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+});
+</script>
+{% endblock %}

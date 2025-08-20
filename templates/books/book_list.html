@@ -1,0 +1,697 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Books | Olawale Kolawole{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero section */
+    .books-hero {
+        background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1200&q=80');
+        background-size: cover;
+        background-position: center;
+        color: white;
+        padding: 5rem 0;
+        margin-bottom: 3rem;
+        border-radius: 0.5rem;
+    }
+    
+    /* Book cards */
+    .book-card {
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+    }
+    
+    .book-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .book-cover {
+        height: 300px;
+        object-fit: cover;
+    }
+    
+    .book-price {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2575fc;
+    }
+    
+    .book-author {
+        color: #6c757d;
+        font-style: italic;
+    }
+    
+    /* Filter sidebar */
+    .filter-card {
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .filter-header {
+        background-color: #2575fc;
+        color: white;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+    }
+    
+    .filter-body {
+        padding: 1.5rem;
+    }
+    
+    /* Category list */
+    .category-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .category-item {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f1f1f1;
+    }
+    
+    .category-item:last-child {
+        border-bottom: none;
+    }
+    
+    .category-link {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #333;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+    
+    .category-link:hover {
+        color: #2575fc;
+    }
+    
+    .category-count {
+        background-color: #f1f1f1;
+        color: #666;
+        border-radius: 20px;
+        padding: 0.2rem 0.6rem;
+        font-size: 0.8rem;
+    }
+    
+    .category-link.active {
+        color: #2575fc;
+        font-weight: 600;
+    }
+    
+    .category-link.active .category-count {
+        background-color: #2575fc;
+        color: white;
+    }
+    
+    /* Quantity controls */
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+    
+    .quantity-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .quantity-btn:hover {
+        background-color: #e9ecef;
+    }
+    
+    .quantity-input {
+        width: 50px;
+        text-align: center;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        margin: 0 0.5rem;
+        padding: 0.25rem;
+    }
+    
+    /* Add to cart animation */
+    @keyframes addedToCart {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1); }
+    }
+    
+    .added-to-cart {
+        animation: addedToCart 0.5s ease;
+    }
+    
+    /* Cart notification */
+    .cart-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #28a745;
+        color: white;
+        padding: 1rem;
+        border-radius: 5px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        transform: translateX(200%);
+        transition: transform 0.3s ease;
+    }
+    
+    .cart-notification.show {
+        transform: translateX(0);
+    }
+    
+    /* Book title link */
+    .book-title-link {
+        color: inherit;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+    
+    .book-title-link:hover {
+        color: #2575fc;
+    }
+    
+    /* Book cover link */
+    .book-cover-link {
+        display: block;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .book-cover-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .book-cover-link:hover .book-cover-overlay {
+        opacity: 1;
+    }
+    
+    .view-details-btn {
+        background-color: white;
+        color: #2575fc;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 30px;
+        font-weight: 600;
+        transform: translateY(20px);
+        transition: transform 0.3s ease;
+    }
+    
+    .book-cover-link:hover .view-details-btn {
+        transform: translateY(0);
+    }
+    
+    /* Featured books */
+    .featured-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background-color: #ff6b6b;
+        color: white;
+        padding: 0.3rem 0.7rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        z-index: 1;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 767.98px) {
+        .books-hero {
+            padding: 3rem 0;
+        }
+        
+        .filter-sidebar {
+            margin-bottom: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="books-hero">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">
+            {% if current_category %}
+                {{ current_category.name }} Books
+            {% else %}
+                Books & Publications
+            {% endif %}
+        </h1>
+        <p class="lead">Discover resources that will transform your spiritual journey and deepen your faith.</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <!-- Filter Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="filter-sidebar">
+                <div class="filter-card mb-4">
+                    <div class="filter-header">
+                        <i class="fas fa-list-ul me-2"></i> Categories
+                    </div>
+                    <div class="filter-body">
+                        <ul class="category-list">
+                            <li class="category-item">
+                                <a href="{% url 'book_list' %}" class="category-link {% if not current_category %}active{% endif %}">
+                                    <span>All Books</span>
+                                    <span class="category-count">{{ books.paginator.count }}</span>
+                                </a>
+                            </li>
+                            {% for category in categories %}
+                                <li class="category-item">
+                                    <a href="{% url 'book_category' category.slug %}" class="category-link {% if current_category.id == category.id %}active{% endif %}">
+                                        <span>{{ category.name }}</span>
+                                        <span class="category-count">{{ category.book_set.count }}</span>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="filter-card mb-4">
+                    <div class="filter-header">
+                        <i class="fas fa-filter me-2"></i> Filter Books
+                    </div>
+                    <div class="filter-body">
+                        <form method="get" action="{% if current_category %}{% url 'book_category' current_category.slug %}{% else %}{% url 'book_list' %}{% endif %}">
+                            <div class="mb-3">
+                                <label for="price" class="form-label">Price Range</label>
+                                <select class="form-select" id="price" name="price">
+                                    <option value="">Any Price</option>
+                                    <option value="0-10" {% if request.GET.price == '0-10' %}selected{% endif %}>$0 - $10</option>
+                                    <option value="10-20" {% if request.GET.price == '10-20' %}selected{% endif %}>$10 - $20</option>
+                                    <option value="20-30" {% if request.GET.price == '20-30' %}selected{% endif %}>$20 - $30</option>
+                                    <option value="30+" {% if request.GET.price == '30+' %}selected{% endif %}>$30+</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="format" class="form-label">Format</label>
+                                <select class="form-select" id="format" name="format">
+                                    <option value="">All Formats</option>
+                                    <option value="paperback" {% if request.GET.format == 'paperback' %}selected{% endif %}>Paperback</option>
+                                    <option value="hardcover" {% if request.GET.format == 'hardcover' %}selected{% endif %}>Hardcover</option>
+                                    <option value="ebook" {% if request.GET.format == 'ebook' %}selected{% endif %}>E-Book</option>
+                                    <option value="audiobook" {% if request.GET.format == 'audiobook' %}selected{% endif %}>Audiobook</option>
+                                </select>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search me-2"></i> Apply Filters
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="filter-card">
+                    <div class="filter-header">
+                        <i class="fas fa-shopping-cart me-2"></i> Your Cart
+                    </div>
+                    <div class="filter-body">
+                        <div id="sidebar-cart-summary">
+                            {% if cart_count %}
+                                <p><strong>Items:</strong> <span id="sidebar-cart-count">{{ cart_count }}</span></p>
+                                <p><strong>Total:</strong> $<span id="sidebar-cart-total">{{ cart.get_total_price }}</span></p>
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'payments:cart_detail' %}" class="btn btn-primary">
+                                        <i class="fas fa-shopping-cart me-2"></i> View Cart
+                                    </a>
+                                    <a href="{% url 'payments:checkout' %}" class="btn btn-success">
+                                        <i class="fas fa-credit-card me-2"></i> Checkout
+                                    </a>
+                                </div>
+                            {% else %}
+                                <p class="text-center mb-3">Your cart is empty</p>
+                                <div class="text-center">
+                                    <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                                </div>
+                                <p class="text-center small text-muted">Add books to your cart to see them here</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Book List -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h4 mb-0">
+                    {% if current_category %}
+                        {{ current_category.name }} Books ({{ books|length }})
+                    {% else %}
+                        All Books ({{ books|length }})
+                    {% endif %}
+                </h2>
+                <div class="d-flex align-items-center">
+                    <label for="sort" class="me-2 mb-0">Sort by:</label>
+                    <select class="form-select form-select-sm" id="sort" onchange="sortBooks(this.value)">
+                        <option value="newest" {% if request.GET.sort == 'newest' %}selected{% endif %}>Newest</option>
+                        <option value="price-low" {% if request.GET.sort == 'price-low' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price-high" {% if request.GET.sort == 'price-high' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="title" {% if request.GET.sort == 'title' %}selected{% endif %}>Title</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="book-list">
+                {% for book in books %}
+                    <div class="col">
+                        <div class="book-card card h-100">
+                            {% if book.is_featured %}
+                                <div class="featured-badge">Featured</div>
+                            {% endif %}
+                            <a href="{% url 'book_detail' book.slug %}" class="book-cover-link">
+                                {% if book.cover_image %}
+                                    <img src="{{ book.cover_image.url }}" class="book-cover card-img-top" alt="{{ book.title }}">
+                                {% else %}
+                                    <img src="https://via.placeholder.com/300x450?text=Book+Cover" class="book-cover card-img-top" alt="{{ book.title }}">
+                                {% endif %}
+                                <div class="book-cover-overlay">
+                                    <div class="view-details-btn">View Details</div>
+                                </div>
+                            </a>
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <a href="{% url 'book_detail' book.slug %}" class="book-title-link">{{ book.title }}</a>
+                                </h5>
+                                <p class="book-author mb-2">{{ book.author }}</p>
+                                <p class="book-price mb-3">#{{ book.price }}</p>
+                                <p class="">{{ book.description|safe|truncatechars:100 }}</p>
+                            </div>
+                            <div class="card-footer bg-white border-top-0 pt-0">
+                                <div class="quantity-control">
+                                    <button type="button" class="quantity-btn decrease-quantity" data-book-id="{{ book.id }}">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <input type="number" min="1" value="1" class="quantity-input" id="quantity-{{ book.id }}">
+                                    <button type="button" class="quantity-btn increase-quantity" data-book-id="{{ book.id }}">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'book_detail' book.slug %}" class="btn btn-outline-primary flex-grow-1">
+                                        <i class="fas fa-info-circle me-1"></i> Details
+                                    </a>
+                                    <button type="button" class="btn btn-primary flex-grow-1 add-to-cart-btn" data-book-id="{{ book.id }}">
+                                        <i class="fas fa-cart-plus me-1"></i> Add
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i> No books found matching your criteria. Try adjusting your filters.
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            {% if books.has_other_pages %}
+                <nav class="mt-5" aria-label="Book pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if books.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ books.previous_page_number }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}{% if request.GET.price %}&price={{ request.GET.price }}{% endif %}{% if request.GET.format %}&format={{ request.GET.format }}{% endif %}" tabindex="-1">Previous</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Previous</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for i in books.paginator.page_range %}
+                            {% if books.number == i %}
+                                <li class="page-item active"><a class="page-link" href="#">{{ i }}</a></li>
+                            {% else %}
+                                <li class="page-item"><a class="page-link" href="?page={{ i }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}{% if request.GET.price %}&price={{ request.GET.price }}{% endif %}{% if request.GET.format %}&format={{ request.GET.format }}{% endif %}">{{ i }}</a></li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if books.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ books.next_page_number }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}{% if request.GET.price %}&price={{ request.GET.price }}{% endif %}{% if request.GET.format %}&format={{ request.GET.format }}{% endif %}">Next</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" aria-disabled="true">Next</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+            
+            {% if featured_books and not current_category %}
+                <div class="mt-5">
+                    <h3 class="mb-4">Featured Books</h3>
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                        {% for book in featured_books %}
+                            <div class="col">
+                                <div class="book-card card h-100">
+                                    <div class="featured-badge">Featured</div>
+                                    <a href="{% url 'book_detail' book.slug %}" class="book-cover-link">
+                                        {% if book.cover_image %}
+                                            <img src="{{ book.cover_image.url }}" class="book-cover card-img-top" alt="{{ book.title }}" style="height: 250px;">
+                                        {% else %}
+                                            <img src="https://via.placeholder.com/300x450?text=Book+Cover" class="book-cover card-img-top" alt="{{ book.title }}" style="height: 250px;">
+                                        {% endif %}
+                                        <div class="book-cover-overlay">
+                                            <div class="view-details-btn">View Details</div>
+                                        </div>
+                                    </a>
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <a href="{% url 'book_detail' book.slug %}" class="book-title-link">{{ book.title }}</a>
+                                        </h5>
+                                        <p class="book-price mb-0">${{ book.price }}</p>
+                                    </div>
+                                    <div class="card-footer bg-white border-top-0 pt-0">
+                                        <button type="button" class="btn btn-primary w-100 add-to-cart-btn" data-book-id="{{ book.id }}">
+                                            <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Cart Notification -->
+<div class="cart-notification" id="cartNotification">
+    <i class="fas fa-check-circle me-2"></i> <span id="notificationText">Item added to cart!</span>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle quantity buttons
+        document.querySelectorAll('.decrease-quantity').forEach(button => {
+            button.addEventListener('click', function() {
+                const bookId = this.getAttribute('data-book-id');
+                const input = document.getElementById(`quantity-${bookId}`);
+                const currentValue = parseInt(input.value);
+                if (currentValue > 1) {
+                    input.value = currentValue - 1;
+                }
+            });
+        });
+        
+        document.querySelectorAll('.increase-quantity').forEach(button => {
+            button.addEventListener('click', function() {
+                const bookId = this.getAttribute('data-book-id');
+                const input = document.getElementById(`quantity-${bookId}`);
+                const currentValue = parseInt(input.value);
+                input.value = currentValue + 1;
+            });
+        });
+        
+        // Handle add to cart buttons
+        document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const bookId = this.getAttribute('data-book-id');
+                const quantityInput = document.getElementById(`quantity-${bookId}`);
+                const quantity = quantityInput ? quantityInput.value : 1;
+                
+                // Add animation
+                this.classList.add('added-to-cart');
+                setTimeout(() => {
+                    this.classList.remove('added-to-cart');
+                }, 500);
+                
+                // Send AJAX request to add to cart
+                addToCart(bookId, quantity);
+            });
+        });
+        
+        // Quantity input validation
+        document.querySelectorAll('.quantity-input').forEach(input => {
+            input.addEventListener('change', function() {
+                if (this.value < 1) {
+                    this.value = 1;
+                }
+            });
+            
+            // Prevent form submission when pressing Enter in quantity input
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        });
+    });
+    
+    // Function to add item to cart via AJAX
+    function addToCart(bookId, quantity) {
+        const csrfToken = getCookie('csrftoken');
+        
+        fetch('{% url "cart_add_ajax" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({
+                book_id: bookId,
+                quantity: quantity
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Update cart count in navbar
+                const navCartCount = document.querySelector('.cart-count');
+                if (navCartCount) {
+                    navCartCount.textContent = data.cart_count;
+                    navCartCount.style.display = 'flex';
+                }
+                
+                // Update sidebar cart
+                updateSidebarCart(data.cart_count, data.cart_total);
+                
+                // Show notification
+                showNotification(`Added ${quantity} item(s) to cart!`);
+            } else {
+                showNotification('Error adding to cart: ' + (data.error || 'Unknown error'), true);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Error adding to cart. Please try again.', true);
+        });
+    }
+    
+    // Function to update sidebar cart
+    function updateSidebarCart(count, total) {
+        const sidebarCart = document.getElementById('sidebar-cart-summary');
+        
+        if (count > 0) {
+            sidebarCart.innerHTML = `
+                <p><strong>Items:</strong> <span id="sidebar-cart-count">${count}</span></p>
+                <p><strong>Total:</strong> $<span id="sidebar-cart-total">${total}</span></p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'payments:cart_detail' %}" class="btn btn-primary">
+                        <i class="fas fa-shopping-cart me-2"></i> View Cart
+                    </a>
+                    <a href="{% url 'payments:checkout' %}" class="btn btn-success">
+                        <i class="fas fa-credit-card me-2"></i> Checkout
+                    </a>
+                </div>
+            `;
+        }
+    }
+    
+    // Function to show notification
+    function showNotification(message, isError = false) {
+        const notification = document.getElementById('cartNotification');
+        const notificationText = document.getElementById('notificationText');
+        
+        notificationText.textContent = message;
+        
+        if (isError) {
+            notification.style.backgroundColor = '#dc3545';
+        } else {
+            notification.style.backgroundColor = '#28a745';
+        }
+        
+        notification.classList.add('show');
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+        }, 3000);
+    }
+    
+    // Function to get CSRF token from cookies
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    // Function to sort books
+    function sortBooks(sortBy) {
+        // Get current URL and parameters
+        const url = new URL(window.location.href);
+        
+        // Update or add the sort parameter
+        url.searchParams.set('sort', sortBy);
+        
+        // Redirect to the new URL
+        window.location.href = url.toString();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load blog_tags %}  <!-- Add this line to load the custom template tags -->
+
+{% block title %}Morning Dose Archive{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Header styles */
+    .archive-header {
+        background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 3rem 0;
+        margin-bottom: 3rem;
+    }
+    
+    /* Archive styles */
+    .archive-month {
+        margin-bottom: 3rem;
+    }
+    
+    .month-header {
+        background-color: #f8f9fa;
+        padding: 1rem 1.5rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .month-title {
+        font-weight: 600;
+        margin-bottom: 0;
+    }
+    
+    .month-count {
+        background-color: #2575fc;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 30px;
+        font-size: 0.9rem;
+    }
+    
+    .devotional-item {
+        padding: 1rem;
+        border-bottom: 1px solid #e9ecef;
+        transition: background-color 0.2s ease;
+    }
+    
+    .devotional-item:last-child {
+        border-bottom: none;
+    }
+    
+    .devotional-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .devotional-date {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .devotional-title {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .devotional-verse {
+        font-style: italic;
+        color: #2575fc;
+        margin-bottom: 0.5rem;
+    }
+    
+    .audio-badge {
+        display: inline-flex;
+        align-items: center;
+        background-color: #f8f9fa;
+        color: #2575fc;
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 30px;
+        margin-left: 0.5rem;
+    }
+    
+    .audio-icon {
+        margin-right: 0.25rem;
+    }
+    
+    /* Sidebar styles */
+    .archive-sidebar {
+        position: sticky;
+        top: 2rem;
+    }
+    
+    .sidebar-card {
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+    }
+    
+    .sidebar-header {
+        background-color: #2575fc;
+        color: white;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+    }
+    
+    .sidebar-body {
+        padding: 1.5rem;
+    }
+    
+    .year-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .year-item {
+        margin-bottom: 1rem;
+    }
+    
+    .year-toggle {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        padding: 0.5rem 0;
+        font-weight: 600;
+    }
+    
+    .month-list {
+        list-style: none;
+        padding-left: 1.5rem;
+        margin-top: 0.5rem;
+    }
+    
+    .month-item {
+        margin-bottom: 0.5rem;
+    }
+    
+    .month-link {
+        display: flex;
+        justify-content: space-between;
+        text-decoration: none;
+        color: #212529;
+        padding: 0.25rem 0;
+    }
+    
+    .month-link:hover {
+        color: #2575fc;
+    }
+    
+    .month-badge {
+        background-color: #f8f9fa;
+        color: #6c757d;
+        padding: 0.1rem 0.5rem;
+        border-radius: 30px;
+        font-size: 0.75rem;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 767.98px) {
+        .archive-header {
+            padding: 2rem 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Morning Dose Archive</h1>
+    
+    <div class="row">
+        <!-- Archive Content -->
+        <div class="col-lg-9">
+            {% if archive %}
+                {% for month, devotionals in archive.items %}
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h3 class="h5 mb-0">{{ month }}</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group">
+                                {% for devotional in devotionals %}
+                                    <a href="{{ devotional.get_absolute_url }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h5 class="mb-1">{{ devotional.title }}</h5>
+                                            <p class="mb-1 text-muted">{{ devotional.bible_passage }}</p>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            {% if devotional.has_audio %}
+                                                <span class="badge bg-success me-2">
+                                                    <i class="fas fa-headphones me-1"></i> Audio
+                                                </span>
+                                            {% endif %}
+                                            <span class="badge bg-secondary">{{ devotional.created_at|date:"d M" }}</span>
+                                        </div>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">
+                    No devotionals found in the archive.
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="h5 mb-0">Filter Archive</h3>
+                </div>
+                <div class="card-body">
+                    <form method="get" action="{% url 'morning_dose_archive' %}">
+                        <div class="mb-3">
+                            <label for="audioFilter" class="form-label">Audio</label>
+                            <select class="form-select" id="audioFilter" name="has_audio">
+                                <option value="">All Devotionals</option>
+                                <option value="1">With Audio Only</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Expand current year/month in sidebar
+        const urlParams = new URLSearchParams(window.location.search);
+        const year = urlParams.get('year');
+        
+        if (year) {
+            const yearElement = document.getElementById(`year${year}`);
+            if (yearElement) {
+                yearElement.classList.add('show');
+            }
+        } else {
+            // If no year specified, expand the current year
+            const currentYear = new Date().getFullYear();
+            const currentYearElement = document.getElementById(`year${currentYear}`);
+            if (currentYearElement) {
+                currentYearElement.classList.add('show');
+            }
+        }
+    });
+</script>
+{% endblock %}

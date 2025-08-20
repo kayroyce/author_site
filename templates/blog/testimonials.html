@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+
+{% block title %}Testimonials | Olawale Kolawole{% endblock %}
+
+{% block extra_css %}
+<style>
+    .testimonials-header {
+        background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .testimonial-card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .testimonial-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .testimonial-quote {
+        font-size: 1.1rem;
+        font-style: italic;
+        margin-bottom: 1.5rem;
+        position: relative;
+        padding-left: 1.5rem;
+    }
+    
+    .testimonial-quote::before {
+        content: '"';
+        position: absolute;
+        left: 0;
+        top: -5px;
+        font-size: 2rem;
+        color: #2575fc;
+        font-family: Georgia, serif;
+    }
+    
+    .testimonial-author {
+        font-weight: 600;
+    }
+    
+    .testimonial-form label {
+        font-weight: 500;
+    }
+    
+    .testimonial-guidelines {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem;
+    }
+    
+    .testimonial-guidelines h5 {
+        color: #2575fc;
+        margin-bottom: 1rem;
+    }
+    
+    .testimonial-filter {
+        margin-bottom: 2rem;
+    }
+    
+    .testimonial-category {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 0.25rem;
+        background-color: rgba(37, 117, 252, 0.1);
+        color: #2575fc;
+        margin-left: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="testimonials-header text-center">
+    <h1 class="display-5 fw-bold mb-3">Testimonials</h1>
+    <p class="lead">Stories of transformation and God's faithfulness from our community.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 order-2 order-lg-1">
+        <div class="testimonial-filter d-flex justify-content-between align-items-center">
+            <h2 class="h4 mb-0">Recent Testimonies</h2>
+            <div class="dropdown">
+                <button class="btn btn-outline-primary dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-filter me-2"></i> Filter
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="filterDropdown">
+                    <li><a class="dropdown-item" href="?category=all">All Testimonies</a></li>
+                    <li><a class="dropdown-item" href="?category=healing">Healing</a></li>
+                    <li><a class="dropdown-item" href="?category=provision">Provision</a></li>
+                    <li><a class="dropdown-item" href="?category=deliverance">Deliverance</a></li>
+                    <li><a class="dropdown-item" href="?category=spiritual_growth">Spiritual Growth</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        {% if testimony %}
+            {% for testimonial in testimony %}
+                <div class="testimonial-card card">
+                    <div class="card-body p-4">
+                        <p class="testimonial-quote">{{ testimonial.content }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <p class="testimonial-author mb-0">
+                                - {{ testimonial.name }}
+                                <span class="testimonial-category">{{ testimonial.get_category_display }}</span>
+                            </p>
+                            <small class="text-muted">{{ testimonial.created_at|date:"F d, Y" }}</small>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+            
+            {% if testimonials.has_other_pages %}
+                <nav aria-label="Testimonial pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if testimonials.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ testimonials.previous_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}" tabindex="-1">Previous</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Previous</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for i in testimonials.paginator.page_range %}
+                            {% if testimonials.number == i %}
+                                <li class="page-item active"><a class="page-link" href="#">{{ i }}</a></li>
+                            {% else %}
+                                <li class="page-item"><a class="page-link" href="?page={{ i }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">{{ i }}</a></li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if testimonials.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ testimonials.next_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">Next</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" aria-disabled="true">Next</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i> No testimonials have been shared yet. Be the first to share your story!
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-lg-4 order-1 order-lg-2 mb-4 mb-lg-0">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-4">Share Your Testimony</h2>
+                
+                <form class="testimonial-form" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Your Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="testimonial" class="form-label">Your Testimony</label>
+                        <textarea class="form-control" id="testimonial" name="testimonial" rows="5" required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="category" class="form-label">Category</label>
+                        <select class="form-select" id="category" name="category">
+                            <option value="general">General</option>
+                            <option value="healing">Healing</option>
+                            <option value="provision">Provision</option>
+                            <option value="deliverance">Deliverance</option>
+                            <option value="spiritual_growth">Spiritual Growth</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="permission" name="permission" required>
+                        <label class="form-check-label" for="permission">I give permission to share my testimony</label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-share-alt me-2"></i> Share Testimony
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="testimonial-guidelines">
+            <h5><i class="fas fa-info-circle me-2"></i> Testimony Guidelines</h5>
+            <ul class="mb-0">
+                <li class="mb-2">Be specific about how God worked in your situation</li>
+                <li class="mb-2">Keep your testimony concise and focused</li>
+                <li class="mb-2">Your testimony will be reviewed before being published</li>
+                <li>We may edit for clarity and length</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,306 @@
+/* Global Styles */
+body {
+        color: #333;
+        font-family: 'Poppins', sans-serif;
+    }
+    
+    .section {
+        padding: 4rem 0;
+    }
+    
+    .section-title {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 2rem;
+        position: relative;
+        display: inline-block;
+    }
+    
+    .section-title:after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: -10px;
+        width: 40px;
+        height: 2px;
+        background-color: #2575fc;
+    }
+    
+    /* Hero Carousel - Full Width, Reduced Height */
+    .hero-carousel-container {
+        width: 100%;
+        margin-top: -1.5rem; /* To offset any padding from the navbar */
+        margin-bottom: 3rem;
+        padding: 0;
+    }
+    
+    .hero-carousel {
+        width: 100%;
+    }
+    
+    .hero-carousel .carousel-item {
+        height: 400px; /* Reduced height as requested */
+        width: 100%;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+    }
+    
+    .hero-carousel .carousel-item::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to right, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 100%);
+    }
+    
+    .hero-carousel .carousel-caption {
+        text-align: left;
+        left: 10%;
+        right: 10%;
+        bottom: 50%;
+        transform: translateY(50%);
+        z-index: 10;
+    }
+    
+    .hero-carousel .carousel-caption h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+    
+    .hero-carousel .carousel-caption p {
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin-bottom: 1.5rem;
+    }
+    
+    .hero-carousel .carousel-indicators {
+        bottom: 20px;
+    }
+    
+    .hero-carousel .carousel-indicators button {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin: 0 5px;
+    }
+    
+    .hero-carousel .carousel-control-prev,
+    .hero-carousel .carousel-control-next {
+        width: 5%;
+    }
+    
+    /* Today's Devotional */
+    .devotional-card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        height: 100%;
+    }
+    
+    .devotional-verse {
+        font-style: italic;
+        color: #2575fc;
+        margin-bottom: 1rem;
+        padding-left: 1rem;
+        border-left: 2px solid #2575fc;
+    }
+    
+    /* Featured Book */
+    .featured-book {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    .featured-book-content {
+        padding: 2rem;
+    }
+    
+    .featured-book-image {
+        height: 100%;
+        min-height: 350px;
+        background-size: cover;
+        background-position: center;
+    }
+    
+    .book-price {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2575fc;
+        margin-bottom: 1.5rem;
+    }
+    
+    /* Cards */
+    .simple-card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+        overflow: hidden;
+    }
+    
+    .simple-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .simple-card .card-img-top {
+        height: 200px;
+        object-fit: cover;
+    }
+    
+    .simple-card .card-body {
+        padding: 1.5rem;
+    }
+    
+    .simple-card .card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+    
+    .simple-card .card-footer {
+        background-color: transparent;
+        border-top: none;
+        padding: 0 1.5rem 1.5rem;
+    }
+    
+    /* Date Badge */
+    .date-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background-color: #2575fc;
+        color: white;
+        font-size: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 30px;
+    }
+    
+    /* Testimonial Section */
+    .testimonial-section {
+        background-color: #f8f9fa;
+        padding: 4rem 0;
+    }
+    
+    .testimonial-card {
+        background-color: white;
+        border-radius: 8px;
+        padding: 2rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        height: 100%;
+    }
+    
+    .testimonial-quote {
+        font-size: 1.1rem;
+        font-style: italic;
+        margin-bottom: 1.5rem;
+        position: relative;
+        padding-left: 1.5rem;
+    }
+    
+    .testimonial-quote::before {
+        content: '"';
+        position: absolute;
+        left: 0;
+        top: -5px;
+        font-size: 1.6rem;
+        color: #2575fc;
+        font-family: Georgia, serif;
+    }
+    
+    .testimonial-author {
+        font-weight: 600;
+    }
+    
+    /* Stats Section */
+    .stats-item {
+        text-align: center;
+        padding: 1.5rem;
+    }
+    
+    .stats-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #2575fc;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stats-label {
+        font-size: 1rem;
+        color: #6c757d;
+    }
+    
+    /* CTA Section */
+    .cta-section {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 3rem;
+        text-align: center;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 991.98px) {
+        .hero-carousel .carousel-item {
+            height: 350px;
+        }
+        
+        .hero-carousel .carousel-caption h1 {
+            font-size: 2rem;
+        }
+        
+        .featured-book-image {
+            min-height: 300px;
+        }
+    }
+    
+    @media (max-width: 767.98px) {
+        .hero-carousel .carousel-item {
+            height: 300px;
+        }
+        
+        .hero-carousel .carousel-caption {
+            text-align: center;
+            left: 5%;
+            right: 5%;
+        }
+        
+        .hero-carousel .carousel-caption h1 {
+            font-size: 1.75rem;
+        }
+        
+        .hero-carousel .carousel-caption p {
+            font-size: 1rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .section-title {
+            font-size: 1.75rem;
+        }
+    }
+    
+    /* Audio badge */
+    .audio-badge {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background-color: #2575fc;
+        color: white;
+        font-size: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .audio-badge i {
+        font-size: 0.8rem;
+    }    

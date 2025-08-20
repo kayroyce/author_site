@@ -1,0 +1,663 @@
+{% extends 'base.html' %}
+
+{% block title %}Advertise With Us{% endblock %}
+
+{% block extra_css %}
+<style>
+    .advertise-header {
+        background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('/static/images/advertise-bg.jpg');
+        background-size: cover;
+        background-position: center;
+        color: white;
+        padding: 6rem 0;
+        margin-top: -3rem;
+    }
+    
+    .stats-item {
+        text-align: center;
+        padding: 2rem;
+        border-radius: 12px;
+        background-color: white;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        height: 100%;
+    }
+    
+    .stats-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background-color: rgba(37, 117, 252, 0.1);
+        color: #2575fc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin: 0 auto 1.5rem;
+    }
+    
+    .stats-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+    
+    .stats-text {
+        font-size: 1rem;
+        color: #666;
+    }
+    
+    .package-card {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+    }
+    
+    .package-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .package-card .card-header {
+        background-color: #2575fc;
+        color: white;
+        font-weight: 600;
+        padding: 1.5rem;
+    }
+    
+    .package-card .price {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+    
+    .package-card .price small {
+        font-size: 1rem;
+        font-weight: 400;
+    }
+    
+    .package-card ul li {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .package-card ul li:last-child {
+        border-bottom: none;
+    }
+    
+    .package-card .btn-select {
+        padding: 0.75rem 2rem;
+    }
+    
+    .ad-placement {
+        border: 2px dashed #e9ecef;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .ad-placement:hover {
+        border-color: #2575fc;
+        background-color: rgba(37, 117, 252, 0.05);
+    }
+    
+    .ad-placement h5 {
+        margin-bottom: 1rem;
+    }
+    
+    .ad-placement .dimensions {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 1rem;
+    }
+    
+    .testimonial-card {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    
+    .process-step {
+        text-align: center;
+        position: relative;
+        padding: 0 1rem;
+    }
+    
+    .process-step:not(:last-child):after {
+        content: '';
+        position: absolute;
+        top: 2.5rem;
+        right: -1rem;
+        width: 2rem;
+        height: 2px;
+        background-color: #e9ecef;
+    }
+    
+    .step-number {
+        width: 5rem;
+        height: 5rem;
+        border-radius: 50%;
+        background-color: #2575fc;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0 auto 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Advertise Header -->
+<section class="advertise-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-4 fw-bold mb-4">Advertise With Us</h1>
+                <p class="lead mb-0">Reach thousands of engaged readers with your products, services, or ministry</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Audience Stats -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-heading text-center mb-5">Our Audience</h2>
+        
+        <div class="row">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stats-item">
+                    <div class="stats-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stats-number">10k+</div>
+                    <div class="stats-text">Daily Readers</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stats-item">
+                    <div class="stats-icon">
+                        <i class="fas fa-envelope-open-text"></i>
+                    </div>
+                    <div class="stats-number">8k+</div>
+                    <div class="stats-text">Email Subscribers</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stats-item">
+                    <div class="stats-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <div class="stats-number">50+</div>
+                    <div class="stats-text">Countries Reached</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stats-item">
+                    <div class="stats-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stats-number">35%</div>
+                    <div class="stats-text">Engagement Rate</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-5">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h3 class="mb-4">Audience Demographics</h3>
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h5 class="mb-4">Age Distribution</h5>
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>18-24</span>
+                                <span>15%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width: 15%" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>25-34</span>
+                                <span>25%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width: 25%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>35-44</span>
+                                <span>30%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width: 30%" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>45-54</span>
+                                <span>20%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width: 20%" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>55+</span>
+                                <span>10%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width: 10%" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <h3 class="mb-4">Audience Interests</h3>
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-book-bible fa-2x text-primary me-3"></i>
+                                    <div>
+                                        <h6 class="mb-0">Faith & Spirituality</h6>
+                                        <small class="text-muted">95%</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-hands-helping fa-2x text-primary me-3"></i>
+                                    <div>
+                                        <h6 class="mb-0">Personal Growth</h6>
+                                        <small class="text-muted">85%</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-church fa-2x text-primary me-3"></i>
+                                    <div>
+                                        <h6 class="mb-0">Ministry Resources</h6>
+                                        <small class="text-muted">75%</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-book fa-2x text-primary me-3"></i>
+                                    <div>
+                                        <h6 class="mb-0">Christian Literature</h6>
+                                        <small class="text-muted">70%</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-users fa-2x text-primary me-3"></i>
+                                    <div>
+                                        <h6 class="mb-0">Family & Relationships</h6>
+                                        <small class="text-muted">65%</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-heart fa-2x text-primary me-3"></i>
+                                    <div>
+                                        <h6 class="mb-0">Health & Wellness</h6>
+                                        <small class="text-muted">60%</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Ad Packages -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="section-heading text-center mb-5">Advertising Packages</h2>
+        
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card package-card shadow-sm">
+                    <div class="card-header text-center">
+                        Basic Package
+                    </div>
+                    <div class="card-body text-center p-4">
+                        <div class="price">$299 <small>/month</small></div>
+                        <ul class="list-unstyled mb-4">
+                            <li>Sidebar ad placement</li>
+                            <li>1 sponsored blog post</li>
+                            <li>1 email newsletter mention</li>
+                            <li>Basic analytics report</li>
+                            <li>30 days duration</li>
+                        </ul>
+                        <button class="btn btn-primary btn-select">Select Package</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card package-card shadow-sm">
+                    <div class="card-header text-center bg-success">
+                        Premium Package
+                    </div>
+                    <div class="card-body text-center p-4">
+                        <div class="price">$599 <small>/month</small></div>
+                        <ul class="list-unstyled mb-4">
+                            <li>Homepage & sidebar ad placement</li>
+                            <li>2 sponsored blog posts</li>
+                            <li>2 email newsletter mentions</li>
+                            <li>Detailed analytics report</li>
+                            <li>30 days duration</li>
+                        </ul>
+                        <button class="btn btn-success btn-select">Select Package</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card package-card shadow-sm">
+                    <div class="card-header text-center">
+                        Enterprise Package
+                    </div>
+                    <div class="card-body text-center p-4">
+                        <div class="price">$999 <small>/month</small></div>
+                        <ul class="list-unstyled mb-4">
+                            <li>Premium placement across all pages</li>
+                            <li>4 sponsored blog posts</li>
+                            <li>4 email newsletter mentions</li>
+                            <li>Comprehensive analytics report</li>
+                            <li>30 days duration</li>
+                        </ul>
+                        <button class="btn btn-primary btn-select">Select Package</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <p class="mb-3">Need a custom advertising solution?</p>
+            <a href="{% url 'contact' %}" class="btn btn-outline-primary">Contact Us for Custom Packages</a>
+        </div>
+    </div>
+</section>
+
+<!-- Ad Placements -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-heading text-center mb-5">Available Ad Placements</h2>
+        
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="ad-placement">
+                    <h5>Homepage Banner</h5>
+                    <div class="dimensions">728 x 90 pixels</div>
+                    <p>Prime visibility at the top of our homepage</p>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="ad-placement">
+                    <h5>Sidebar Ad</h5>
+                    <div class="dimensions">300 x 250 pixels</div>
+                    <p>Visible on all blog posts and devotional pages</p>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="ad-placement">
+                    <h5>In-Content Ad</h5>
+                    <div class="dimensions">600 x 300 pixels</div>
+                    <p>Placed within devotional and blog content</p>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="ad-placement">
+                    <h5>Newsletter Ad</h5>
+                    <div class="dimensions">600 x 200 pixels</div>
+                    <p>Included in our daily email newsletter</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-4">Ad Specifications</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="h6 mb-3">Accepted File Formats:</h5>
+                        <ul class="list-unstyled mb-4">
+                            <li><i class="fas fa-check-circle text-success me-2"></i> JPG, PNG, GIF</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i> Static or animated</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i> Max file size: 200KB</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="h6 mb-3">Content Guidelines:</h5>
+                        <ul class="list-unstyled mb-0">
+                            <li><i class="fas fa-check-circle text-success me-2"></i> Family-friendly content</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i> Aligned with Christian values</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i> No misleading claims</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Process -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="section-heading text-center mb-5">How It Works</h2>
+        
+        <div class="row">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <h4 class="mb-3">Choose Package</h4>
+                    <p>Select the advertising package that best fits your needs and budget.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <h4 class="mb-3">Submit Materials</h4>
+                    <p>Provide your ad creative, landing page URL, and any specific requirements.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <h4 class="mb-3">Review & Approval</h4>
+                    <p>We'll review your materials to ensure they meet our guidelines.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="process-step">
+                    <div class="step-number">4</div>
+                    <h4 class="mb-3">Go Live</h4>
+                    <p>Your ad will go live on the scheduled date and we'll provide performance reports.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-heading text-center mb-5">What Our Advertisers Say</h2>
+        
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card testimonial-card h-100 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-quote-left fa-2x text-primary opacity-25"></i>
+                        </div>
+                        <p class="card-text mb-4">"Advertising on this platform has been incredibly effective for our Christian bookstore. We've seen a significant increase in traffic and sales since our first campaign."</p>
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <span>MB</span>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Michael Brown</h6>
+                                <small class="text-muted">Faith Books Store</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card testimonial-card h-100 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-quote-left fa-2x text-primary opacity-25"></i>
+                        </div>
+                        <p class="card-text mb-4">"The audience engagement we've received has been outstanding. The readers are genuinely interested in our ministry resources, resulting in high conversion rates."</p>
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <span>SJ</span>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Sarah Johnson</h6>
+                                <small class="text-muted">Grace Ministry Resources</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card testimonial-card h-100 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-quote-left fa-2x text-primary opacity-25"></i>
+                        </div>
+                        <p class="card-text mb-4">"The team was incredibly helpful in optimizing our ad campaign. Their insights and suggestions helped us reach our target audience effectively."</p>
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <span>DW</span>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">David Wilson</h6>
+                                <small class="text-muted">Faith Journey Retreats</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="section-heading text-center mb-5">Frequently Asked Questions</h2>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="accordion" id="advertisingFAQ">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingOne">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                What types of businesses or organizations can advertise?
+                            </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#advertisingFAQ">
+                            <div class="accordion-body">
+                                We welcome advertisers whose products, services, or messages align with Christian values and would be of interest to our audience. This includes Christian bookstores, ministries, educational institutions, retreat centers, faith-based products, and more. All advertisements are subject to review and approval.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                How long does it take for an ad to go live?
+                            </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#advertisingFAQ">
+                            <div class="accordion-body">
+                                Once your materials are submitted and payment is processed, the review process typically takes 2-3 business days. After approval, your ad will go live on the scheduled start date. We recommend submitting your materials at least one week before your desired start date.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingThree">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                Can I change my ad creative during the campaign?
+                            </button>
+                        </h2>
+                        <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#advertisingFAQ">
+                            <div class="accordion-body">
+                                Yes, you can change your ad creative once during your campaign at no additional cost. Additional changes may incur a small fee. All new creative must be submitted for review and approval before going live.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingFour">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                What metrics will I receive for my campaign?
+                            </button>
+                        </h2>
+                        <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#advertisingFAQ">
+                            <div class="accordion-body">
+                                We provide comprehensive analytics for your campaign, including impressions, clicks, click-through rate (CTR), and engagement metrics. Premium and Enterprise packages receive more detailed reports with demographic information and conversion tracking.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingFive">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                                Do you offer discounts for long-term advertising?
+                            </button>
+                        </h2>
+                        <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#advertisingFAQ">
+                            <div class="accordion-body">
+                                Yes, we offer discounts for long-term advertising commitments. 3-month campaigns receive a 10% discount, 6-month campaigns receive a 15% discount, and 12-month campaigns receive a 20% discount. Please contact us for more information about long-term advertising options.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h2 class="mb-4">Ready to Reach Our Audience?</h2>
+                <p class="lead mb-5">Contact our advertising team to discuss your goals and find the perfect advertising solution for your needs.</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'contact' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-envelope me-2"></i> Contact Advertising Team
+                    </a>
+                    <a href="#" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-download me-2"></i> Download Media Kit
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

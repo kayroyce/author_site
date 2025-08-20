@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Morning Dose Devotionals{% endblock %}
+
+{% block extra_css %}
+<style>
+    .devotional-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .devotional-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .hero-section {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        border-radius: 0.5rem;
+    }
+    .verse-quote {
+        border-left: 4px solid #2575fc;
+        padding-left: 1rem;
+        font-style: italic;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section p-5 mb-5 text-center">
+    <h1 class="display-4 fw-bold mb-3">Morning Dose Devotionals</h1>
+    <p class="lead mb-4">Start your day with spiritual nourishment and divine inspiration</p>
+    <div class="d-flex justify-content-center gap-3">
+        <a href="#devotionals" class="btn btn-light btn-lg px-4">Browse Devotionals</a>
+        <a href="{% url 'donation' %}" class="btn btn-outline-light btn-lg px-4">Support This Ministry</a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">What is Morning Dose?</h2>
+                <p>Morning Dose is a daily devotional designed to help you start your day with God's Word. Each devotional includes a Bible passage, a key verse, a message, and a prayer point to guide your spiritual journey.</p>
+                <p class="mb-0">Subscribe to receive daily devotionals directly in your inbox and never miss your spiritual nourishment.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <h2 class="h4 mb-3">Subscribe</h2>
+                <p>Get daily devotionals delivered to your inbox every morning.</p>
+                <form class="mt-auto">
+                    <div class="mb-3">
+                        <input type="email" class="form-control" placeholder="Your email address">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Subscribe</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="devotionals" class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 mb-0">All Devotionals</h2>
+        <div class="dropdown">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                Sort By
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#">Newest First</a></li>
+                <li><a class="dropdown-item" href="#">Oldest First</a></li>
+                <li><a class="dropdown-item" href="#">A-Z</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        {% for dose in morning_doses %}
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm devotional-card">
+                    {% if dose.featured_image %}
+                        <img src="{{ dose.featured_image.url }}" class="card-img-top" alt="{{ dose.title }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-bible fa-3x text-muted"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h3 class="h5 card-title">{{ dose.title }}</h3>
+                            <span class="badge bg-primary rounded-pill">{{ dose.created_at|date:"M d" }}</span>
+                        </div>
+                        <h6 class="card-subtitle mb-3 text-muted">{{ dose.bible_passage }}</h6>
+                        <div class="verse-quote mb-3">
+                            <p class="mb-0">{{ dose.daily_verse|truncatechars:100 }}</p>
+                        </div>
+                        <p class="card-text">{{ dose.body|safe|striptags|truncatechars:120 }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pt-0">
+                        <a href="{{ dose.get_absolute_url }}" class="btn btn-outline-primary">Read More</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i> No devotionals available yet. Check back soon!
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1">&laquo; First</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+<div class="card border-0 bg-light p-4 mb-5">
+    <div class="row g-0 align-items-center">
+        <div class="col-md-8">
+            <div class="card-body">
+                <h3 class="card-title">Share Your Testimony</h3>
+                <p class="card-text">Has Morning Dose impacted your life? We'd love to hear your story and share it with others.</p>
+                <a href="#" class="btn btn-primary">Share Your Story</a>
+            </div>
+        </div>
+        <div class="col-md-4 text-center">
+            <i class="fas fa-comment-dots fa-5x text-primary"></i>
+        </div>
+    </div>
+</div>
+{% endblock %}

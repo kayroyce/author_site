@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Failed | Olawale Kolawole{% endblock %}
+
+{% block extra_css %}
+<style>
+    .failed-header {
+        background: linear-gradient(135deg, #e53935 0%, #c62828 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .failed-icon {
+        width: 80px;
+        height: 80px;
+        background-color: white;
+        color: #e53935;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        margin: 0 auto 1.5rem;
+    }
+    
+    .failed-card {
+        border: none;
+        border-radius: 0.5rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .error-message {
+        background-color: #ffebee;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: #c62828;
+    }
+    
+    .help-section {
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .help-item {
+        margin-bottom: 1rem;
+    }
+    
+    .help-item i {
+        color: #2575fc;
+        margin-right: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="failed-header text-center">
+        <div class="failed-icon">
+            <i class="fas fa-times"></i>
+        </div>
+        <h1 class="h2 mb-2">Payment Failed</h1>
+        <p class="lead mb-0">We were unable to process your payment.</p>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="failed-card mb-4">
+                <div class="error-message mb-4">
+                    <h5 class="mb-2">Error Details</h5>
+                    <p class="mb-0">{{ error }}</p>
+                </div>
+                
+                {% if order %}
+                <p>Your order #{{ order.order_number }} has not been processed. You can try again or choose a different payment method.</p>
+                {% endif %}
+                
+                <div class="help-section mb-4">
+                    <h5 class="mb-3">Common Issues & Solutions</h5>
+                    
+                    <div class="help-item">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Check if your card has sufficient funds</span>
+                    </div>
+                    
+                    <div class="help-item">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Ensure your card details are entered correctly</span>
+                    </div>
+                    
+                    <div class="help-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Your bank might have declined the transaction for security reasons</span>
+                    </div>
+                    
+                    <div class="help-item">
+                        <i class="fas fa-globe"></i>
+                        <span>Make sure your card supports international transactions</span>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-center gap-3">
+                    {% if order %}
+                    <a href="{% url 'payment_process' %}" class="btn btn-primary">
+                        <i class="fas fa-redo me-2"></i> Try Again
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'checkout' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-credit-card me-2"></i> Choose Another Payment Method
+                    </a>
+                </div>
+            </div>
+            
+            <div class="text-center mb-4">
+                <p>Need assistance? Contact our support team</p>
+                <p><i class="fas fa-envelope me-2"></i> support@pastorkay.com</p>
+                <p><i class="fas fa-phone me-2"></i> +234 (803) 062-5338</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

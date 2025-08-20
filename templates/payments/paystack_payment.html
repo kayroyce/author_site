@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Paystack Payment - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">Paystack Payment</h3>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <h5>Order Summary</h5>
+                        <p><strong>Order #:</strong> {{ order.id }}</p>
+                        <p><strong>Total Amount:</strong> ${{ order.total_price }}</p>
+                    </div>
+                    
+                    <div class="my-5">
+                        <img src="{% static 'images/paystack-logo.png' %}" alt="Paystack" class="img-fluid mb-4" style="max-height: 60px;">
+                        <p class="lead">You will be redirected to Paystack to complete your payment.</p>
+                        <div class="spinner-border text-success my-3" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p>Please do not close this window. You will be redirected automatically.</p>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'payments:payment_method_selection' order.id %}" class="btn btn-outline-secondary">Cancel and go back</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

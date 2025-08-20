@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Prayer Requests | Olawale Kolawole{% endblock %}
+
+{% block extra_css %}
+<style>
+    .prayer-header {
+        background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .prayer-card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+    }
+    
+    .prayer-verse {
+        font-style: italic;
+        color: #2575fc;
+        margin-bottom: 1rem;
+        padding-left: 1rem;
+        border-left: 2px solid #2575fc;
+    }
+    
+    .prayer-form label {
+        font-weight: 500;
+    }
+    
+    .prayer-guidelines {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem;
+    }
+    
+    .prayer-guidelines h5 {
+        color: #2575fc;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="prayer-header text-center">
+    <h1 class="display-5 fw-bold mb-3">Prayer Requests</h1>
+    <p class="lead">Share your prayer needs with us, and we will stand with you in faith.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4 mb-lg-0">
+        <div class="prayer-card card">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-4">Submit Your Prayer Request</h2>
+                
+                <p class="prayer-verse">"Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God." - Philippians 4:6</p>
+                
+                <form class="prayer-form" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Your Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                        <div class="form-text">We'll never share your email with anyone else.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="prayer_request" class="form-label">Prayer Request</label>
+                        <textarea class="form-control" id="prayer_request" name="prayer_request" rows="5" required></textarea>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="private" name="private" checked>
+                        <label class="form-check-label" for="private">Keep my request private</label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-pray me-2"></i> Submit Prayer Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="prayer-guidelines">
+            <h5><i class="fas fa-info-circle me-2"></i> Prayer Request Guidelines</h5>
+            <ul class="mb-0">
+                <li class="mb-2">Be specific about your prayer needs</li>
+                <li class="mb-2">Your request will be shared with our prayer team</li>
+                <li class="mb-2">Check "Keep my request private" if you don't want it shared publicly</li>
+                <li class="mb-2">We pray over requests daily</li>
+                <li>Consider sharing your testimony after prayers are answered</li>
+            </ul>
+        </div>
+        
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-body">
+                <h5 class="mb-3">Join Our Prayer Team</h5>
+                <p>Would you like to join our prayer team and intercede for others? Fill out the form below to get involved.</p>
+                <a href="#" class="btn btn-outline-primary">
+                    <i class="fas fa-users me-2"></i> Join Prayer Team
+                </a>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-body">
+                <h5 class="mb-3">Prayer Resources</h5>
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <a href="#" class="text-decoration-none">
+                            <i class="fas fa-book me-2"></i> Prayer Guide eBook
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="#" class="text-decoration-none">
+                            <i class="fas fa-podcast me-2"></i> Prayer Podcast
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="text-decoration-none">
+                            <i class="fas fa-video me-2"></i> Prayer Workshop Videos
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us | Olawale Kolawole{% endblock %}
+
+{% block extra_css %}
+<style>
+    .contact-header {
+        background: linear-gradient(135deg, #41a0e0 0%, #182848 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .contact-card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(117, 171, 233, 0.05);
+        margin-bottom: 2rem;
+    }
+    
+    .contact-form label {
+        font-weight: 500;
+    }
+    
+    .contact-info {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem;
+    }
+    
+    .contact-info h5 {
+        color: #498ae0;
+        margin-bottom: 1rem;
+    }
+    
+    .contact-info-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+    
+    .contact-info-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .contact-info-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: rgba(37, 117, 252, 0.1);
+        color: #498ae0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        margin-right: 1rem;
+        flex-shrink: 0;
+    }
+    
+    .social-links {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+    
+    .social-link {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: rgba(37, 117, 252, 0.1);
+        color: #498ae0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .social-link:hover {
+        background-color: #45d1be;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="contact-header text-center">
+    <h1 class="display-5 fw-bold mb-3">Contact Us</h1>
+    <p class="lead">We'd love to hear from you. Get in touch with us.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4 mb-lg-0">
+        <div class="contact-card card">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-4">Send Us a Message</h2>
+                
+                <form class="contact-form" method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Your Name</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">Subject</label>
+                        <input type="text" class="form-control" id="subject" name="subject" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message</label>
+                        <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane me-2"></i> Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="contact-info mb-4">
+            <h5><i class="fas fa-info-circle me-2"></i> Contact Information</h5>
+            
+            <div class="contact-info-item">
+                <div class="contact-info-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div>
+                    <h6 class="mb-1">Address</h6>
+                    <p class="mb-0">Phase 2 Estate 2, Manifold Pipeline, Rukpokwu.</p>
+                </div>
+            </div>
+            
+            <div class="contact-info-item">
+                <div class="contact-info-icon">
+                    <i class="fas fa-phone-alt"></i>
+                </div>
+                <div>
+                    <h6 class="mb-1">Phone</h6>
+                    <p class="mb-0">+234 (803) 062-5338</p>
+                </div>
+            </div>
+            
+            <div class="contact-info-item">
+                <div class="contact-info-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div>
+                    <h6 class="mb-1">Email</h6>
+                    <p class="mb-0">info@pastorkay.com</p>
+                </div>
+            </div>
+            
+            <div class="contact-info-item">
+                <div class="contact-info-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div>
+                    <h6 class="mb-1">Office Hours</h6>
+                    <p class="mb-0">Monday-Friday: 9am-5pm</p>
+                </div>
+            </div>
+            
+            <h6 class="mt-3 mb-2">Connect With Us</h6>
+            <div class="social-links">
+                <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-spotify"></i></a>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Frequently Asked Questions</h5>
+                <p class="mb-3">Have questions? Check our FAQ section for quick answers to common inquiries.</p>
+                <a href="{% url 'faq' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-question-circle me-2"></i> View FAQs
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Map Section -->
+<div class="mt-5">
+    <h3 class="h4 mb-4">Our Location</h3>
+    <div class="ratio ratio-21x9">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3975.5741868953!2d7.0119!3d4.8456!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNMKwNTAnNDQuMiJOIDfCsDAwJzQyLjgiRQ!5e0!3m2!1sen!2sng!4v1620000000000!5m2!1sen!2sng" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+    </div>
+</div>
+{% endblock %}

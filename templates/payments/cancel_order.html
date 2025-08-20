@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Cancel Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'payments:order_history' %}">My Orders</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'payments:order_detail' order.id %}">Order #{{ order.id }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Cancel Order</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">Cancel Order #{{ order.id }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">Are you sure you want to cancel this order?</h5>
+                        <p>This action cannot be undone. Once cancelled, the order will be permanently marked as cancelled.</p>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Order Summary</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Order Date:</strong> {{ order.created_at|date:"F j, Y, g:i a" }}</p>
+                                    <p><strong>Order Status:</strong> 
+                                        <span class="badge 
+                                            {% if order.status == 'COMPLETED' %}bg-success
+                                            {% elif order.status == 'PROCESSING' %}bg-info
+                                            {% elif order.status == 'PENDING' %}bg-warning
+                                            {% elif order.status == 'CANCELLED' %}bg-danger
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </p>
+                                    <p><strong>Payment Method:</strong> {{ order.get_payment_method_display }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Total Items:</strong> {{ order.get_total_items }}</p>
+                                    <p><strong>Subtotal:</strong> {{ order.subtotal|currency }}</p>
+                                    <p><strong>Total:</strong> <span class="fw-bold">{{ order.total_amount|currency }}</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post" action="{% url 'payments:cancel_order' order.id %}">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Please tell us why you're cancelling this order:</label>
+                            {% for radio in form.reason %}
+                                <div class="form-check">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label" for="{{ radio.id_for_label }}">
+                                        {{ radio.choice_label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                            {% if form.reason.errors %}
+                                <div class="text-danger">
+                                    {{ form.reason.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.notes.id_for_label }}" class="form-label">Additional Comments (Optional):</label>
+                            {{ form.notes|add_class:"form-control" }}
+                            {% if form.notes.errors %}
+                                <div class="text-danger">
+                                    {{ form.notes.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'payments:order_detail' order.id %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to Order
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-x-circle"></i> Cancel Order
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

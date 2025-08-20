@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book Not Found | Olawale Kolawole{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="mb-4">
+                <i class="fas fa-book-open fa-4x text-muted"></i>
+            </div>
+            <h1 class="mb-4">Book Not Found</h1>
+            <p class="lead mb-4">The book you're looking for doesn't exist or may have been removed.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'book_list' %}" class="btn btn-primary">
+                    <i class="fas fa-book me-2"></i> Browse All Books
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-home me-2"></i> Return to Homepage
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="mb-4 text-center">Featured Books You Might Like</h3>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                {% for book in featured_books %}
+                    <div class="col">
+                        <div class="card h-100 shadow-sm">
+                            {% if book.cover_image %}
+                                <img src="{{ book.cover_image.url }}" class="card-img-top" alt="{{ book.title }}" style="height: 250px; object-fit: cover;">
+                            {% else %}
+                                <img src="https://via.placeholder.com/300x450?text=Book+Cover" class="card-img-top" alt="{{ book.title }}" style="height: 250px; object-fit: cover;">
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title">{{ book.title }}</h5>
+                                <p class="text-muted mb-2">{{ book.author }}</p>
+                                <p class="text-primary fw-bold mb-3">${{ book.price }}</p>
+                            </div>
+                            <div class="card-footer bg-white border-top-0 pt-0">
+                                <a href="{% url 'book_detail' book.id %}" class="btn btn-outline-primary d-block">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12 text-center">
+                        <p>No featured books available at the moment.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

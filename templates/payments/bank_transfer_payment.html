@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bank Transfer Payment - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0">Bank Transfer Payment</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h5>Order Summary</h5>
+                        <p><strong>Order #:</strong> {{ order.id }}</p>
+                        <p><strong>Total Amount:</strong> ${{ order.total_price }}</p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.bank_name.id_for_label }}" class="form-label">Your Bank Name</label>
+                            <input type="text" name="{{ form.bank_name.name }}" id="{{ form.bank_name.id_for_label }}" 
+                                   class="form-control {% if form.bank_name.errors %}is-invalid{% endif %}" 
+                                   placeholder="e.g., First Bank" required>
+                            {% if form.bank_name.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.bank_name.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.account_name.id_for_label }}" class="form-label">Your Account Name</label>
+                            <input type="text" name="{{ form.account_name.name }}" id="{{ form.account_name.id_for_label }}" 
+                                   class="form-control {% if form.account_name.errors %}is-invalid{% endif %}" 
+                                   placeholder="e.g., John Doe" required>
+                            {% if form.account_name.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.account_name.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <h5>Important Information</h5>
+                            <p>After submitting this form, you will receive our bank account details to complete the transfer.</p>
+                            <p>Please include your Order ID in the transfer reference to help us identify your payment.</p>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-info text-white btn-lg">Continue to Bank Transfer Details</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'payments:payment_method_selection' order.id %}" class="btn btn-outline-secondary">Back to Payment Methods</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

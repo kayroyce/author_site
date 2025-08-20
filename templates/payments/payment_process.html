@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment | Olawale Kolawole{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-header {
+        background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .checkout-progress {
+        margin-bottom: 3rem;
+    }
+    
+    .checkout-progress .progress {
+        height: 8px;
+        background-color: #e9ecef;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+    }
+    
+    .checkout-progress .progress-bar {
+        background-color: #2575fc;
+    }
+    
+    .checkout-steps {
+        display: flex;
+        justify-content: space-between;
+    }
+    
+    .checkout-step {
+        text-align: center;
+        width: 33.333%;
+        position: relative;
+    }
+    
+    .checkout-step.active .step-number {
+        background-color: #2575fc;
+        color: white;
+    }
+    
+    .checkout-step.completed .step-number {
+        background-color: #28a745;
+        color: white;
+    }
+    
+    .step-number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #e9ecef;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        font-weight: 600;
+    }
+    
+    .step-label {
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .payment-card {
+        border: none;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .payment-summary {
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+    }
+    
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+    }
+    
+    .summary-total {
+        font-size: 1.25rem;
+        font-weight: 600;
+        border-top: 1px solid #dee2e6;
+        padding-top: 0.75rem;
+        margin-top: 0.75rem;
+    }
+    
+    .payment-icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+        color: #2575fc;
+    }
+    
+    .secure-badge {
+        display: inline-flex;
+        align-items: center;
+        background-color: #f8f9fa;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .secure-badge i {
+        color: #28a745;
+        margin-right: 0.5rem;
+    }
+    
+    .credit-card-form {
+        max-width: 400px;
+        margin: 0 auto;
+    }
+    
+    .card-element {
+        padding: 1rem;
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+        background-color: white;
+        margin-bottom: 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="payment-header text-center">
+        <h1 class="h2 mb-0">Payment</h1>
+    </div>
+    
+    <!-- Checkout Progress -->
+    <div class="checkout-progress">
+        <div class="progress">
+            <div class="progress-bar" role="progressbar" style="width: 66.666%;" aria-valuenow="66.666" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        <div class="checkout-steps">
+            <div class="checkout-step completed">
+                <div class="step-number">1</div>
+                <div class="step-label">Shopping Cart</div>
+            </div>
+            <div class="checkout-step completed">
+                <div class="step-number">2</div>
+                <div class="step-label">Checkout</div>
+            </div>
+            <div class="checkout-step active">
+                <div class="step-number">3</div>
+                <div class="step-label">Payment</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="payment-card mb-4">
+                <div class="card-body p-4 text-center">
+                    <div class="payment-icon">
+                        {% if payment.payment_method == 'CREDIT_CARD' %}
+                            <i class="fas fa-credit-card"></i>
+                        {% elif payment.payment_method == 'PAYPAL' %}
+                            <i class="fab fa-paypal"></i>
+                        {% elif payment.payment_method == 'BANK_TRANSFER' %}
+                            <i class="fas fa-university"></i>
+                        {% elif payment.payment_method == 'CASH_ON_DELIVERY' %}
+                            <i class="fas fa-money-bill-wave"></i>
+                        {% endif %}
+                    </div>
+                    
+                    <h4 class="mb-3">
+                        {% if payment.payment_method == 'CREDIT_CARD' %}
+                            Credit Card Payment
+                        {% elif payment.payment_method == 'PAYPAL' %}
+                            PayPal Payment
+                        {% elif payment.payment_method == 'BANK_TRANSFER' %}
+                            Bank Transfer
+                        {% elif payment.payment_method == 'CASH_ON_DELIVERY' %}
+                            Cash on Delivery
+                        {% endif %}
+                    </h4>
+                    
+                    <div class="secure-badge">
+                        <i class="fas fa-lock"></i>
+                        <span>Secure Payment</span>
+                    </div>
+                    
+                    <p class="mb-4">You are about to pay <strong>${{ payment.amount }}</strong> for order #{{ order.order_number }}</p>
+                    
+                    {% if payment.payment_method == 'CREDIT_CARD' %}
+                        <form method="post" class="credit-card-form">
+                            {% csrf_token %}
+                            
+                            <div class="card-element">
+                                <!-- This would normally be a credit card form from a payment processor -->
+                                <div class="mb-3">
+                                    <label for="cardNumber" class="form-label">Card Number</label>
+                                    <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456">
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label for="expiry" class="form-label">Expiry Date</label>
+                                        <input type="text" class="form-control" id="expiry" placeholder="MM/YY">
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="cvc" class="form-label">CVC</label>
+                                        <input type="text" class="form-control" id="cvc" placeholder="123">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-lock me-2"></i> Pay ${{ payment.amount }}
+                            </button>
+                        </form>
+                    {% elif payment.payment_method == 'PAYPAL' %}
+                        <p>You will be redirected to PayPal to complete your payment.</p>
+                        <form method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fab fa-paypal me-2"></i> Pay with PayPal
+                            </button>
+                        </form>
+                    {% elif payment.payment_method == 'BANK_TRANSFER' %}
+                        <div class="alert alert-info mb-4">
+                            <h5 class="alert-heading">Bank Transfer Details</h5>
+                            <p class="mb-0">Please transfer the amount to the following bank account:</p>
+                            <hr>
+                            <p class="mb-1"><strong>Bank Name:</strong> First Bank of Nigeria</p>
+                            <p class="mb-1"><strong>Account Name:</strong> Olawale Kolawole</p>
+                            <p class="mb-1"><strong>Account Number:</strong> 1234567890</p>
+                            <p class="mb-1"><strong>Reference:</strong> Order #{{ order.order_number }}</p>
+                        </div>
+                        <form method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check me-2"></i> I've Made the Transfer
+                            </button>
+                        </form>
+                    {% elif payment.payment_method == 'CASH_ON_DELIVERY' %}
+                        <p>You will pay when your order is delivered.</p>
+                        <form method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check me-2"></i> Confirm Order
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="payment-summary mb-4">
+                <h4 class="mb-4">Order Summary</h4>
+                
+                <div class="summary-item">
+                    <span>Order Number</span>
+                    <span>{{ order.order_number }}</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span>Shipping Method</span>
+                    <span>
+                        {% if order.shipping_method == 'STANDARD' %}
+                            Standard Shipping
+                        {% elif order.shipping_method == 'EXPRESS' %}
+                            Express Shipping
+                        {% elif order.shipping_method == 'NEXT_DAY' %}
+                            Next Day Delivery
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <div class="summary-item">
+                    <span>Subtotal</span>
+                    <span>${{ order.subtotal }}</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span>Shipping</span>
+                    <span>
+                        {% if order.shipping_cost > 0 %}
+                            ${{ order.shipping_cost }}
+                        {% else %}
+                            Free
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <div class="summary-item">
+                    <span>Tax</span>
+                    <span>${{ order.tax }}</span>
+                </div>
+                
+                <div class="summary-item summary-total">
+                    <span>Total</span>
+                    <span>${{ order.total_amount }}</span>
+                </div>
+            </div>
+            
+            <div class="text-center mb-4">
+                <a href="{% url 'payments:cart_detail' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i> Back to Cart
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

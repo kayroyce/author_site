@@ -1,0 +1,609 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart | Olawale Kolawole{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Cart header */
+    .cart-header {
+        background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 3rem 0;
+        margin-bottom: 3rem;
+        text-align: center;
+    }
+    
+    /* Progress bar */
+    .checkout-progress {
+        margin-bottom: 3rem;
+    }
+    
+    .checkout-progress .progress {
+        height: 8px;
+        background-color: #e9ecef;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+    }
+    
+    .checkout-progress .progress-bar {
+        background-color: #2575fc;
+    }
+    
+    .checkout-steps {
+        display: flex;
+        justify-content: space-between;
+    }
+    
+    .checkout-step {
+        text-align: center;
+        width: 33.333%;
+        position: relative;
+    }
+    
+    .checkout-step.active .step-number {
+        background-color: #2575fc;
+        color: white;
+    }
+    
+    .checkout-step.completed .step-number {
+        background-color: #28a745;
+        color: white;
+    }
+    
+    .step-number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #e9ecef;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        font-weight: 600;
+    }
+    
+    .step-label {
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    /* Cart items */
+    .cart-item {
+        border-bottom: 1px solid #e9ecef;
+        padding: 1.5rem 0;
+    }
+    
+    .cart-item:last-child {
+        border-bottom: none;
+    }
+    
+    .cart-item-image {
+        width: 100px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 8px;
+        transition: transform 0.3s ease;
+    }
+    
+    .cart-item-image:hover {
+        transform: scale(1.05);
+    }
+    
+    .cart-item-title {
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    
+    .cart-item-author {
+        color: #6c757d;
+        font-style: italic;
+        margin-bottom: 0.5rem;
+    }
+    
+    .cart-item-price {
+        font-weight: 600;
+        color: #2575fc;
+    }
+    
+    /* Quantity controls */
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .quantity-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .quantity-btn:hover {
+        background-color: #e9ecef;
+    }
+    
+    .quantity-input {
+        width: 50px;
+        text-align: center;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        margin: 0 0.5rem;
+        padding: 0.25rem;
+    }
+    
+    /* Cart summary */
+    .cart-summary {
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+    }
+    
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+    }
+    
+    .summary-total {
+        font-size: 1.25rem;
+        font-weight: 600;
+        border-top: 1px solid #dee2e6;
+        padding-top: 0.75rem;
+        margin-top: 0.75rem;
+    }
+    
+    /* Empty cart */
+    .empty-cart {
+        text-align: center;
+        padding: 3rem 0;
+    }
+    
+    .empty-cart-icon {
+        font-size: 5rem;
+        color: #dee2e6;
+        margin-bottom: 1.5rem;
+    }
+    
+    /* Coupon code */
+    .coupon-form {
+        display: flex;
+        margin-bottom: 1rem;
+    }
+    
+    .coupon-form .form-control {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    
+    .coupon-form .btn {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+    
+    /* Shipping options */
+    .shipping-options {
+        margin-top: 1.5rem;
+    }
+    
+    .shipping-option {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .shipping-option:hover {
+        border-color: #2575fc;
+        background-color: rgba(37, 117, 252, 0.05);
+    }
+    
+    .shipping-option.selected {
+        border-color: #2575fc;
+        background-color: rgba(37, 117, 252, 0.05);
+    }
+    
+    .shipping-option-radio {
+        margin-right: 1rem;
+    }
+    
+    .shipping-option-details {
+        flex-grow: 1;
+    }
+    
+    .shipping-option-price {
+        font-weight: 600;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 767.98px) {
+        .cart-header {
+            padding: 2rem 0;
+        }
+        
+        .cart-item-image {
+            width: 80px;
+            height: 120px;
+        }
+        
+        .step-label {
+            font-size: 0.8rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Cart Header -->
+<div class="cart-header">
+    <div class="container">
+        <h1 class="h2 mb-0">Your Shopping Cart</h1>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Checkout Progress -->
+    <div class="checkout-progress">
+        <div class="progress">
+            <div class="progress-bar" role="progressbar" style="width: 33.333%;" aria-valuenow="33.333" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        <div class="checkout-steps">
+            <div class="checkout-step active">
+                <div class="step-number">1</div>
+                <div class="step-label">Shopping Cart</div>
+            </div>
+            <div class="checkout-step">
+                <div class="step-number">2</div>
+                <div class="step-label">Checkout</div>
+            </div>
+            <div class="checkout-step">
+                <div class="step-number">3</div>
+                <div class="step-label">Confirmation</div>
+            </div>
+        </div>
+    </div>
+    
+    {% if cart|length > 0 %}
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-0">
+                        <div class="p-4 border-bottom">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h2 class="h5 mb-0">Cart Items ({{ cart|length }})</h2>
+                                <button type="button" class="btn btn-sm btn-outline-danger" id="clearCartBtn">
+                                    <i class="fas fa-trash-alt me-1"></i> Clear Cart
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <form method="post" action="{% url 'payments:cart_update' %}" id="cartUpdateForm">
+                            {% csrf_token %}
+                            <div id="cartItemsContainer">
+                                {% for item in cart %}
+                                    <div class="cart-item p-4" data-item-id="{{ item.book.id }}">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-2 col-3 mb-3 mb-md-0 text-center">
+                                                {% if item.book.cover_image %}
+                                                    <img src="{{ item.book.cover_image.url }}" alt="{{ item.book.title }}" class="cart-item-image">
+                                                {% else %}
+                                                    <img src="https://via.placeholder.com/100x150" alt="{{ item.book.title }}" class="cart-item-image">
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-4 col-9 mb-3 mb-md-0">
+                                                <h5 class="cart-item-title">{{ item.book.title }}</h5>
+                                                <p class="cart-item-author mb-2">{{ item.book.author }}</p>
+                                                <a href="{% url 'book_detail' item.book.slug %}" class="text-decoration-none">
+                                                    <i class="fas fa-info-circle me-1"></i> View Details
+                                                </a>
+                                            </div>
+                                            <div class="col-md-2 col-4 mb-3 mb-md-0 text-md-center">
+                                                <span class="cart-item-price">${{ item.price }}</span>
+                                            </div>
+                                            <div class="col-md-2 col-4 mb-3 mb-md-0">
+                                                <div class="quantity-control">
+                                                    <button type="button" class="quantity-btn decrease-quantity" data-item-id="{{ item.book.id }}">
+                                                        <i class="fas fa-minus"></i>
+                                                    </button>
+                                                    <input type="number" min="1" value="{{ item.quantity }}" name="quantity_{{ item.book.id }}" class="quantity-input" data-item-id="{{ item.book.id }}">
+                                                    <button type="button" class="quantity-btn increase-quantity" data-item-id="{{ item.book.id }}">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 col-4 text-end">
+                                                <div class="d-flex flex-column align-items-end">
+                                                    <span class="fw-bold mb-2">${{ item.total_price }}</span>
+                                                    <a href="{% url 'payments:cart_remove' item.book.id %}" class="btn btn-sm text-danger remove-item">
+                                                        <i class="fas fa-trash-alt me-1"></i> Remove
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="p-4 border-top">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'book_list' %}" class="btn btn-outline-primary">
+                                        <i class="fas fa-arrow-left me-2"></i> Continue Shopping
+                                    </a>
+                                    <button type="submit" class="btn btn-primary" id="updateCartBtn">
+                                        <i class="fas fa-sync-alt me-2"></i> Update Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <h3 class="h5 mb-4">Apply Coupon</h3>
+                        <form class="coupon-form">
+                            <input type="text" class="form-control" placeholder="Coupon code">
+                            <button type="button" class="btn btn-outline-primary">Apply</button>
+                        </form>
+                        <div class="alert alert-info small">
+                            <i class="fas fa-info-circle me-1"></i> Enter coupon code to get discounts on your order.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <h3 class="h5 mb-4">Shipping Options</h3>
+                        <div class="shipping-options">
+                            <div class="shipping-option {% if shipping_method == 'STANDARD' %}selected{% endif %}" data-shipping="STANDARD">
+                                <input type="radio" name="shipping_method" id="standard" class="shipping-option-radio" value="STANDARD" {% if shipping_method == 'STANDARD' %}checked{% endif %}>
+                                <div class="shipping-option-details">
+                                    <label for="standard" class="mb-0">Standard Shipping</label>
+                                    <div class="small text-muted">3-5 business days</div>
+                                </div>
+                                <div class="shipping-option-price">Free</div>
+                            </div>
+                            <div class="shipping-option {% if shipping_method == 'EXPRESS' %}selected{% endif %}" data-shipping="EXPRESS">
+                                <input type="radio" name="shipping_method" id="express" class="shipping-option-radio" value="EXPRESS" {% if shipping_method == 'EXPRESS' %}checked{% endif %}>
+                                <div class="shipping-option-details">
+                                    <label for="express" class="mb-0">Express Shipping</label>
+                                    <div class="small text-muted">1-2 business days</div>
+                                </div>
+                                <div class="shipping-option-price">$10.00</div>
+                            </div>
+                            <div class="shipping-option {% if shipping_method == 'NEXT_DAY' %}selected{% endif %}" data-shipping="NEXT_DAY">
+                                <input type="radio" name="shipping_method" id="nextday" class="shipping-option-radio" value="NEXT_DAY" {% if shipping_method == 'NEXT_DAY' %}checked{% endif %}>
+                                <div class="shipping-option-details">
+                                    <label for="nextday" class="mb-0">Next Day Delivery</label>
+                                    <div class="small text-muted">Next business day</div>
+                                </div>
+                                <div class="shipping-option-price">$20.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="cart-summary mb-4">
+                    <h3 class="h5 mb-4">Order Summary</h3>
+                    
+                    <div class="summary-item">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal">${{ subtotal }}</span>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>Shipping</span>
+                        <span id="cart-shipping">
+                            {% if shipping_cost > 0 %}
+                                ${{ shipping_cost }}
+                            {% else %}
+                                Free
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>Tax (10%)</span>
+                        <span id="cart-tax">${{ tax }}</span>
+                    </div>
+                    
+                    <div class="summary-item summary-total">
+                        <span>Total</span>
+                        <span id="cart-total">${{ total }}</span>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'payments:checkout' %}" class="btn btn-primary w-100">
+                            <i class="fas fa-credit-card me-2"></i> Proceed to Checkout
+                        </a>
+                    </div>
+                    
+                    <div class="mt-3 text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i> Secure Checkout
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="empty-cart">
+            <div class="empty-cart-icon">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <h3 class="mb-3">Your cart is empty</h3>
+            <p class="text-muted mb-4">Looks like you haven't added any books to your cart yet.</p>
+            <a href="{% url 'book_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-book me-2"></i> Browse Books
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle quantity buttons
+        document.querySelectorAll('.decrease-quantity').forEach(button => {
+            button.addEventListener('click', function() {
+                const itemId = this.getAttribute('data-item-id');
+                const input = document.querySelector(`input[name="quantity_${itemId}"]`);
+                const currentValue = parseInt(input.value);
+                if (currentValue > 1) {
+                    input.value = currentValue - 1;
+                }
+            });
+        });
+        
+        document.querySelectorAll('.increase-quantity').forEach(button => {
+            button.addEventListener('click', function() {
+                const itemId = this.getAttribute('data-item-id');
+                const input = document.querySelector(`input[name="quantity_${itemId}"]`);
+                const currentValue = parseInt(input.value);
+                input.value = currentValue + 1;
+            });
+        });
+        
+        // Quantity input validation
+        document.querySelectorAll('.quantity-input').forEach(input => {
+            input.addEventListener('change', function() {
+                if (this.value < 1) {
+                    this.value = 1;
+                }
+            });
+        });
+        
+        // Handle clear cart button
+        document.getElementById('clearCartBtn').addEventListener('click', function() {
+            if (confirm('Are you sure you want to clear your cart?')) {
+                clearCart();
+            }
+        });
+        
+        // Handle shipping options
+        document.querySelectorAll('.shipping-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Select the radio button
+                const radio = this.querySelector('input[type="radio"]');
+                radio.checked = true;
+                
+                // Update UI
+                document.querySelectorAll('.shipping-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                
+                // Update shipping cost and total
+                updateShippingMethod(radio.value);
+            });
+        });
+    });
+    
+    // Function to clear cart
+    function clearCart() {
+        const csrfToken = getCookie('csrftoken');
+        
+        fetch('{% url "payments:cart_clear" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Reload page to show empty cart
+                window.location.reload();
+            } else {
+                alert('Error clearing cart');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error clearing cart');
+        });
+    }
+    
+    // Function to update shipping method
+    function updateShippingMethod(shippingMethod) {
+        const csrfToken = getCookie('csrftoken');
+        
+        fetch('{% url "payments:update_shipping_method" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                shipping_method: shippingMethod
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update summary
+                document.getElementById('cart-subtotal').textContent = `$${data.cart_subtotal.toFixed(2)}`;
+                document.getElementById('cart-tax').textContent = `$${data.cart_tax.toFixed(2)}`;
+                
+                if (data.cart_shipping > 0) {
+                    document.getElementById('cart-shipping').textContent = `$${data.cart_shipping.toFixed(2)}`;
+                } else {
+                    document.getElementById('cart-shipping').textContent = 'Free';
+                }
+                
+                document.getElementById('cart-total').textContent = `$${data.cart_total.toFixed(2)}`;
+                
+                // Add shipping method to form
+                let input = document.querySelector('input[name="shipping_method"]');
+                if (!input) {
+                    input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'shipping_method';
+                    document.getElementById('cartUpdateForm').appendChild(input);
+                }
+                input.value = shippingMethod;
+            } else {
+                alert('Error updating shipping method');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating shipping method');
+        });
+    }
+    
+    // Function to get CSRF token from cookies
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

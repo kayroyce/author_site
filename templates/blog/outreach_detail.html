@@ -1,0 +1,666 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ program.name }} - Outreach Programs - {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-blue: #2563eb;
+        --secondary-blue: #1e40af;
+        --light-blue: #dbeafe;
+        --accent-orange: #f59e0b;
+        --text-gray: #374151;
+        --light-gray: #f9fafb;
+        --border-gray: #e5e7eb;
+        --success-green: #10b981;
+        --warning-yellow: #f59e0b;
+        --danger-red: #ef4444;
+    }
+
+    /* Compact Hero Section */
+    .program-hero {
+        background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+        color: white;
+        padding: 2rem 0 1.5rem; /* Reduced from 4rem to 2rem */
+        position: relative;
+        overflow: hidden;
+    }
+
+    .program-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='20' cy='20' r='1.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    }
+
+    .program-hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .breadcrumb-nav {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.5rem 0; /* Reduced padding */
+        margin-bottom: 1rem; /* Reduced margin */
+        border-radius: 8px;
+    }
+
+    .breadcrumb {
+        background: transparent;
+        margin: 0;
+        font-size: 0.875rem; /* Smaller font */
+    }
+
+    .breadcrumb-item a {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+    }
+
+    .breadcrumb-item.active {
+        color: white;
+    }
+
+    .program-icon-compact {
+        width: 50px; /* Reduced from 80px */
+        height: 50px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem; /* Reduced margin */
+        font-size: 1.5rem; /* Reduced font size */
+        float: left;
+        margin-right: 1rem;
+    }
+
+    .hero-title {
+        font-size: 2.5rem; /* Reduced from display-4 */
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        line-height: 1.2;
+    }
+
+    .hero-subtitle {
+        font-size: 1.1rem; /* Reduced size */
+        margin-bottom: 1.5rem;
+        opacity: 0.9;
+    }
+
+    .program-stats-compact {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem; /* Reduced gap */
+        margin-top: 1rem;
+    }
+
+    .stat-compact {
+        text-align: center;
+        padding: 0.75rem; /* Reduced padding */
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px; /* Reduced border radius */
+        backdrop-filter: blur(10px);
+    }
+
+    .stat-number {
+        font-size: 1.5rem; /* Reduced font size */
+        font-weight: 700;
+        color: var(--accent-orange);
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        font-size: 0.8rem; /* Reduced font size */
+        opacity: 0.9;
+    }
+
+    /* Compact Content Sections */
+    .content-section {
+        padding: 2rem 0; /* Reduced from 4rem */
+    }
+
+    .section-title {
+        font-size: 1.75rem; /* Reduced font size */
+        font-weight: 700;
+        color: var(--text-gray);
+        margin-bottom: 1.5rem; /* Reduced margin */
+        position: relative;
+        padding-bottom: 0.5rem;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 40px;
+        height: 3px;
+        background: var(--primary-blue);
+    }
+
+    .program-description {
+        font-size: 1rem; /* Reduced font size */
+        line-height: 1.7;
+        color: var(--text-gray);
+        margin-bottom: 2rem; /* Reduced margin */
+    }
+
+    /* Compact Cards */
+    .info-card {
+        background: white;
+        border-radius: 12px; /* Reduced border radius */
+        padding: 1.5rem; /* Reduced padding */
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Reduced shadow */
+        border: 1px solid var(--border-gray);
+        height: fit-content;
+    }
+
+    .info-card h5 {
+        font-size: 1.1rem; /* Reduced font size */
+        font-weight: 600;
+        color: var(--text-gray);
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--light-blue);
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem; /* Reduced margin */
+        font-size: 0.9rem; /* Reduced font size */
+        color: var(--text-gray);
+    }
+
+    .info-item i {
+        color: var(--primary-blue);
+        width: 16px;
+    }
+
+    /* Compact Events Grid */
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Reduced min width */
+        gap: 1.5rem; /* Reduced gap */
+        margin-bottom: 2rem;
+    }
+
+    .event-card {
+        background: white;
+        border-radius: 12px; /* Reduced border radius */
+        padding: 1.5rem; /* Reduced padding */
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); /* Reduced shadow */
+        border: 1px solid var(--border-gray);
+        transition: all 0.3s ease;
+    }
+
+    .event-card:hover {
+        transform: translateY(-3px); /* Reduced transform */
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12); /* Reduced shadow */
+    }
+
+    .event-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .event-title {
+        font-size: 1.1rem; /* Reduced font size */
+        font-weight: 600;
+        color: var(--text-gray);
+        margin-bottom: 0.5rem;
+        line-height: 1.3;
+    }
+
+    .event-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.7rem; /* Reduced font size */
+        font-weight: 600;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .status-scheduled { background: var(--success-green); color: white; }
+    .status-ongoing { background: var(--warning-yellow); color: white; }
+    .status-completed { background: #6b7280; color: white; }
+    .status-cancelled { background: var(--danger-red); color: white; }
+
+    .event-details {
+        display: grid;
+        gap: 0.5rem; /* Reduced gap */
+        margin-bottom: 1rem;
+    }
+
+    .event-detail {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #6b7280;
+        font-size: 0.85rem; /* Reduced font size */
+    }
+
+    .event-detail i {
+        width: 14px;
+        color: var(--primary-blue);
+    }
+
+    .event-description {
+        color: var(--text-gray);
+        line-height: 1.5;
+        font-size: 0.9rem; /* Reduced font size */
+    }
+
+    /* Compact Media Section */
+    .media-section {
+        background: var(--light-gray);
+        padding: 2rem 0; /* Reduced padding */
+    }
+
+    .media-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); /* Reduced min width */
+        gap: 1rem; /* Reduced gap */
+    }
+
+    .media-item {
+        background: white;
+        border-radius: 12px; /* Reduced border radius */
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); /* Reduced shadow */
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .media-item:hover {
+        transform: translateY(-4px); /* Reduced transform */
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .media-thumbnail {
+        width: 100%;
+        height: 140px; /* Reduced height */
+        object-fit: cover;
+        position: relative;
+    }
+
+    .media-type-badge {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 0.4rem;
+        border-radius: 50%;
+        font-size: 0.75rem; /* Reduced font size */
+    }
+
+    .media-info {
+        padding: 1rem; /* Reduced padding */
+    }
+
+    .media-title {
+        font-weight: 600;
+        color: var(--text-gray);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem; /* Reduced font size */
+        line-height: 1.3;
+    }
+
+    .media-meta {
+        font-size: 0.75rem; /* Reduced font size */
+        color: #6b7280;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    /* Compact Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem; /* Reduced margin */
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .btn-action {
+        padding: 0.75rem 1.5rem; /* Reduced padding */
+        border-radius: 8px; /* Reduced border radius */
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        font-size: 0.9rem; /* Reduced font size */
+    }
+
+    .btn-primary {
+        background: var(--primary-blue);
+        color: white;
+        border-color: var(--primary-blue);
+    }
+
+    .btn-primary:hover {
+        background: var(--secondary-blue);
+        transform: translateY(-2px);
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: var(--primary-blue);
+        border-color: var(--primary-blue);
+    }
+
+    .btn-outline:hover {
+        background: var(--primary-blue);
+        color: white;
+        text-decoration: none;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .program-hero {
+            padding: 1.5rem 0 1rem; /* Further reduced for mobile */
+        }
+        
+        .hero-title {
+            font-size: 2rem; /* Reduced for mobile */
+        }
+        
+        .program-stats-compact {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+        
+        .events-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .btn-action {
+            width: 100%;
+            max-width: 280px;
+            justify-content: center;
+        }
+        
+        .program-icon-compact {
+            float: none;
+            margin: 0 auto 1rem;
+        }
+        
+        .content-section {
+            padding: 1.5rem 0; /* Reduced for mobile */
+        }
+    }
+
+    @media (max-width: 576px) {
+        .media-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .media-thumbnail {
+            height: 120px; /* Further reduced for small screens */
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Compact Program Hero -->
+<div class="program-hero">
+    <div class="container">
+        <div class="breadcrumb-nav">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'outreach' %}">Outreach</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ program.name }}</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <div class="program-hero-content">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="program-icon-compact">
+                        {% if program.icon %}
+                            <i class="{{ program.icon }}"></i>
+                        {% else %}
+                            <i class="fas fa-hands-helping"></i>
+                        {% endif %}
+                    </div>
+                    <h1 class="hero-title">{{ program.name }}</h1>
+                    <p class="hero-subtitle">{{ program.short_description }}</p>
+                    
+                    <div class="program-stats-compact">
+                        <div class="stat-compact">
+                            <div class="stat-number">{{ upcoming_events.count }}</div>
+                            <div class="stat-label">Upcoming</div>
+                        </div>
+                        <div class="stat-compact">
+                            <div class="stat-number">{{ past_events.count }}</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                        <div class="stat-compact">
+                            <div class="stat-number">{{ media.count }}</div>
+                            <div class="stat-label">Media</div>
+                        </div>
+                        <div class="stat-compact">
+                            <div class="stat-number">{{ program.volunteers_count|default:"25" }}</div>
+                            <div class="stat-label">Volunteers</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Program Description -->
+    <div class="content-section">
+        <div class="row">
+            <div class="col-lg-8">
+                <h2 class="section-title">About This Program</h2>
+                <div class="program-description">
+                    {{ program.description|linebreaks }}
+                </div>
+                
+                {% if program.objectives %}
+                <h3 class="section-title">Our Objectives</h3>
+                <div class="program-description">
+                    {{ program.objectives|linebreaks }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-lg-4">
+                <div class="info-card">
+                    <h5>Program Details</h5>
+                    {% if program.location %}
+                    <div class="info-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ program.location }}</span>
+                    </div>
+                    {% endif %}
+                    {% if program.contact_person %}
+                    <div class="info-item">
+                        <i class="fas fa-user"></i>
+                        <span>{{ program.contact_person }}</span>
+                    </div>
+                    {% endif %}
+                    {% if program.contact_email %}
+                    <div class="info-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>{{ program.contact_email }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="info-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Started {{ program.created_at|date:"M Y" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Events Section -->
+    {% if upcoming_events or past_events %}
+    <div class="content-section">
+        {% if upcoming_events %}
+        <h2 class="section-title">Upcoming Events</h2>
+        <div class="events-grid">
+            {% for event in upcoming_events %}
+            <div class="event-card">
+                <div class="event-header">
+                    <h3 class="event-title">{{ event.name }}</h3>
+                    <span class="event-status status-{{ event.status }}">{{ event.get_status_display }}</span>
+                </div>
+                
+                <div class="event-details">
+                    <div class="event-detail">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>{{ event.event_date|date:"M d, Y" }}</span>
+                    </div>
+                    {% if event.event_time %}
+                    <div class="event-detail">
+                        <i class="fas fa-clock"></i>
+                        <span>{{ event.event_time|time:"g:i A" }}</span>
+                    </div>
+                    {% endif %}
+                    {% if event.location %}
+                    <div class="event-detail">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ event.location }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if event.description %}
+                <p class="event-description">{{ event.description|truncatewords:15 }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if past_events %}
+        <h2 class="section-title">Recent Events</h2>
+        <div class="events-grid">
+            {% for event in past_events|slice:":4" %}
+            <div class="event-card">
+                <div class="event-header">
+                    <h3 class="event-title">{{ event.name }}</h3>
+                    <span class="event-status status-{{ event.status }}">Completed</span>
+                </div>
+                
+                <div class="event-details">
+                    <div class="event-detail">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>{{ event.event_date|date:"M d, Y" }}</span>
+                    </div>
+                    {% if event.location %}
+                    <div class="event-detail">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ event.location }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if event.description %}
+                <p class="event-description">{{ event.description|truncatewords:15 }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Compact Media Section -->
+{% if media %}
+<div class="media-section">
+    <div class="container">
+        <h2 class="section-title text-center">Program Media</h2>
+        
+        <div class="media-grid">
+            {% for media_item in media|slice:":8" %}
+            <div class="media-item" onclick="window.location.href='{% url 'outreach_media' %}?id={{ media_item.id }}'">
+                {% if media_item.media_type == 'image' %}
+                    <img src="{{ media_item.image.url }}" alt="{{ media_item.title }}" class="media-thumbnail">
+                    <div class="media-type-badge">
+                        <i class="fas fa-image"></i>
+                    </div>
+                {% else %}
+                    {% if media_item.thumbnail %}
+                        <img src="{{ media_item.thumbnail.url }}" alt="{{ media_item.title }}" class="media-thumbnail">
+                    {% else %}
+                        <div class="media-thumbnail" style="background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-video fa-2x text-muted"></i>
+                        </div>
+                    {% endif %}
+                    <div class="media-type-badge">
+                        <i class="fas fa-play"></i>
+                    </div>
+                {% endif %}
+                
+                <div class="media-info">
+                    <h5 class="media-title">{{ media_item.title|truncatechars:25 }}</h5>
+                    <div class="media-meta">
+                        <span><i class="fas fa-calendar"></i> {{ media_item.capture_date|date:"M d" }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if media.count > 8 %}
+        <div class="text-center mt-4">
+            <a href="{% url 'outreach_media' %}?program={{ program.slug }}" class="btn-action btn-primary">
+                <i class="fas fa-images"></i>
+                View All Media ({{ media.count }})
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<div class="container">
+    <!-- Compact Action Section -->
+    <div class="content-section text-center">
+        <h2 class="section-title">Get Involved</h2>
+        
+        <div class="action-buttons">
+            <a href="{% url 'contact' %}" class="btn-action btn-primary">
+                <i class="fas fa-hands-helping"></i>
+                Volunteer
+            </a>
+            <a href="{% url 'donation' %}" class="btn-action btn-outline">
+                <i class="fas fa-heart"></i>
+                Donate
+            </a>
+            <a href="{% url 'outreach' %}" class="btn-action btn-outline">
+                <i class="fas fa-arrow-left"></i>
+                Back to Programs
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

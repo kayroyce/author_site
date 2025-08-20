@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+
+{% block title %}Today's Morning Dose - Olawale Kolawole{% endblock %}
+
+{% block extra_css %}
+<style>
+    .devotional-header {
+        background: linear-gradient(135deg, #6a11cb, #2575fc);
+        color: white;
+        padding: 3rem 0;
+        border-radius: 0 0 50px 50px;
+        margin-bottom: 2rem;
+    }
+    
+    .verse-card {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 2rem;
+        border-left: 5px solid #fff;
+    }
+    
+    .devotional-content {
+        font-size: 1.1rem;
+        line-height: 1.8;
+    }
+    
+    .prayer-section {
+        background-color: #f8f9fa;
+        border-radius: 15px;
+        padding: 2rem;
+        border-left: 5px solid #6a11cb;
+    }
+    
+    .prayer-point {
+        margin-bottom: 1rem;
+        padding-left: 1.5rem;
+        position: relative;
+    }
+    
+    .prayer-point:before {
+        content: '•';
+        position: absolute;
+        left: 0;
+        color: #6a11cb;
+        font-size: 1.5rem;
+        line-height: 1;
+    }
+    
+    .share-buttons {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .share-button {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        transition: all 0.3s ease;
+    }
+    
+    .share-button:hover {
+        transform: translateY(-3px);
+    }
+    
+    .share-button.facebook {
+        background-color: #3b5998;
+    }
+    
+    .share-button.twitter {
+        background-color: #1da1f2;
+    }
+    
+    .share-button.whatsapp {
+        background-color: #25d366;
+    }
+    
+    .share-button.email {
+        background-color: #ea4335;
+    }
+    
+    .navigation-card {
+        border: none;
+        border-radius: 15px;
+        transition: transform 0.3s ease;
+    }
+    
+    .navigation-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .author-section {
+        background-color: #f8f9fa;
+        border-radius: 15px;
+        padding: 2rem;
+    }
+    
+    .author-image {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if morning_dose %}
+<!-- Devotional Header -->
+<header class="devotional-header">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <p class="lead mb-2">{{ morning_dose.created_at|date:"F d, Y" }}</p>
+                <h1 class="display-4 fw-bold mb-4">{{ morning_dose.title }}</h1>
+                <h5 class="mb-4">{{ morning_dose.bible_passage }}</h5>
+                <div class="verse-card">
+                    <p class="lead fst-italic mb-0">"{{ morning_dose.daily_verse }}"</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Devotional Content -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="devotional-content mb-5">
+                    {{ morning_dose.body|safe }}
+                </div>
+                
+                <!-- Prayer Points -->
+                <div class="prayer-section mb-5">
+                    <h3 class="mb-4">Prayer Points</h3>
+                    {% if morning_dose.prayer_points %}
+                        {{ morning_dose.prayer_points|safe }}
+                    {% else %}
+                        <div class="prayer-point">
+                            <p>Lord, help me apply today's message to my life.</p>
+                        </div>
+                        <div class="prayer-point">
+                            <p>Father, give me the strength to live according to Your Word.</p>
+                        </div>
+                        <div class="prayer-point">
+                            <p>Holy Spirit, guide me in all my decisions today.</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Share Section -->
+                <div class="d-flex justify-content-between align-items-center mb-5">
+                    <h5 class="mb-0">Share this devotional:</h5>
+                    <div class="share-buttons">
+                        <a href="#" class="share-button facebook" title="Share on Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="share-button twitter" title="Share on Twitter">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="share-button whatsapp" title="Share on WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                        <a href="#" class="share-button email" title="Share via Email">
+                            <i class="fas fa-envelope"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Navigation -->
+                <div class="row mb-5">
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        {% if previous_dose %}
+                            <div class="card navigation-card h-100">
+                                <div class="card-body">
+                                    <small class="text-muted d-block mb-2">Previous Devotional</small>
+                                    <h5 class="card-title mb-0">{{ previous_dose.title }}</h5>
+                                    <a href="{{ previous_dose.get_absolute_url }}" class="stretched-link"></a>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        {% if next_dose %}
+                            <div class="card navigation-card h-100">
+                                <div class="card-body text-md-end">
+                                    <small class="text-muted d-block mb-2">Next Devotional</small>
+                                    <h5 class="card-title mb-0">{{ next_dose.title }}</h5>
+                                    <a href="{{ next_dose.get_absolute_url }}" class="stretched-link"></a>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Author Section -->
+                <div class="author-section">
+                    <div class="d-flex align-items-center">
+                        <img src="/static/images/author_piz.jpg" alt="Author Name" class="author-image me-4">
+                        <div>
+                            <h4 class="mb-2">Olawale Kolawole</h4>
+                            <p class="text-muted mb-3">Inspirational Author & Speaker</p>
+                            <p class="mb-0">Olawale Kolawole is passionate about helping believers grow in their faith through daily devotionals and inspirational books.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Subscribe Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h2 class="mb-3">Get Morning Dose Daily</h2>
+                <p class="lead mb-4">Subscribe to receive daily devotionals directly in your inbox</p>
+                <div class="row justify-content-center">
+                    <div class="col-md-8">
+                        <form action="{% url 'newsletter_signup' %}" method="post" class="row g-3">
+                            {% csrf_token %}
+                            <div class="col-md-8">
+                                <input type="email" class="form-control form-control-lg" placeholder="Your Email Address" required name="email">
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">Subscribe</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Related Books -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-heading text-center">Related Books</h2>
+        <p class="lead text-muted text-center mb-5">Deepen your understanding with these resources</p>
+        
+        <div class="row">
+            {% for book in related_books|slice:":3" %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card book-card h-100 shadow-sm">
+                        {% if book.cover_image %}
+                            <img src="{{ book.cover_image.url }}" class="card-img-top" alt="{{ book.title }}">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 320px;">
+                                <i class="fas fa-book fa-3x text-muted"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ book.title }}</h5>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="text-primary fw-bold">${{ book.current_price }}</span>
+                                {% if book.sale_price and book.price > book.sale_price %}
+                                    <span class="text-decoration-line-through text-muted">${{ book.price }}</span>
+                                {% endif %}
+                            </div>
+                            <p class="card-text">{{ book.description|striptags|truncatechars:100 }}</p>
+                        </div>
+                        <div class="card-footer bg-white border-0 pt-0">
+                            <div class="d-grid">
+                                <a href="{{ book.get_absolute_url }}" class="btn btn-outline-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center">
+                    <p class="text-muted">No related books available at this time.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% else %}
+<!-- No Devotional Available -->
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <div class="py-5">
+                <i class="fas fa-book-reader fa-5x text-muted mb-4"></i>
+                <h2 class="mb-4">No Devotional Available for Today</h2>
+                <p class="lead mb-5">We're preparing something special for you. Please check back later or browse our previous devotionals.</p>
+                <a href="{% url 'morning_dose_archive' %}" class="btn btn-primary btn-lg">Browse Previous Devotionals</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

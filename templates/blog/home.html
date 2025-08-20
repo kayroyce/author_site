@@ -1,0 +1,686 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Olawale Kolawole - Author & Minister{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Global Styles */
+    body {
+        color: #333;
+        font-family: 'Poppins', sans-serif;
+    }
+    
+    .section {
+        padding: 4rem 0;
+    }
+    
+    .section-title {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 2rem;
+        position: relative;
+        display: inline-block;
+    }
+    
+    .section-title:after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: -10px;
+        width: 40px;
+        height: 2px;
+        background-color: #2575fc;
+    }
+    
+    /* Hero Carousel - Full Width, Reduced Height */
+    .hero-carousel-container {
+        width: 100%;
+        margin-top: -1.5rem; /* To offset any padding from the navbar */
+        margin-bottom: 3rem;
+        padding: 0;
+    }
+    
+    .hero-carousel {
+        width: 100%;
+    }
+    
+    .hero-carousel .carousel-item {
+        height: 400px; /* Reduced height as requested */
+        width: 100%;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+    }
+    
+    .hero-carousel .carousel-item::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to right, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 100%);
+    }
+    
+    .hero-carousel .carousel-caption {
+        text-align: left;
+        left: 10%;
+        right: 10%;
+        bottom: 50%;
+        transform: translateY(50%);
+        z-index: 10;
+    }
+    
+    .hero-carousel .carousel-caption h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+    
+    .hero-carousel .carousel-caption p {
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin-bottom: 1.5rem;
+    }
+    
+    .hero-carousel .carousel-indicators {
+        bottom: 20px;
+    }
+    
+    .hero-carousel .carousel-indicators button {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin: 0 5px;
+    }
+    
+    .hero-carousel .carousel-control-prev,
+    .hero-carousel .carousel-control-next {
+        width: 5%;
+    }
+    
+    /* Today's Devotional */
+    .devotional-card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        height: 100%;
+    }
+    
+    .devotional-verse {
+        font-style: italic;
+        color: #2575fc;
+        margin-bottom: 1rem;
+        padding-left: 1rem;
+        border-left: 2px solid #2575fc;
+    }
+    
+    /* Featured Book */
+    .featured-book {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    .featured-book-content {
+        padding: 2rem;
+    }
+    
+    .featured-book-image {
+        height: 100%;
+        min-height: 350px;
+        background-size: cover;
+        background-position: center;
+    }
+    
+    .book-price {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2575fc;
+        margin-bottom: 1.5rem;
+    }
+    
+    /* Cards */
+    .simple-card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+        overflow: hidden;
+    }
+    
+    .simple-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .simple-card .card-img-top {
+        height: 200px;
+        object-fit: cover;
+    }
+    
+    .simple-card .card-body {
+        padding: 1.5rem;
+    }
+    
+    .simple-card .card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+    
+    .simple-card .card-footer {
+        background-color: transparent;
+        border-top: none;
+        padding: 0 1.5rem 1.5rem;
+    }
+    
+    /* Date Badge */
+    .date-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background-color: #2575fc;
+        color: white;
+        font-size: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 30px;
+    }
+    
+    /* Testimonial Section */
+    .testimonial-section {
+        background-color: #f8f9fa;
+        padding: 4rem 0;
+    }
+    
+    .testimonial-card {
+        background-color: white;
+        border-radius: 8px;
+        padding: 2rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        height: 100%;
+    }
+    
+    .testimonial-quote {
+        font-size: 1.1rem;
+        font-style: italic;
+        margin-bottom: 1.5rem;
+        position: relative;
+        padding-left: 1.5rem;
+    }
+    
+    .testimonial-quote::before {
+        content: '"';
+        position: absolute;
+        left: 0;
+        top: -5px;
+        font-size: 1.6rem;
+        color: #2575fc;
+        font-family: Georgia, serif;
+    }
+    
+    .testimonial-author {
+        font-weight: 600;
+    }
+    
+    /* Stats Section */
+    .stats-item {
+        text-align: center;
+        padding: 1.5rem;
+    }
+    
+    .stats-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #2575fc;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stats-label {
+        font-size: 1rem;
+        color: #6c757d;
+    }
+    
+    /* CTA Section */
+    .cta-section {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 3rem;
+        text-align: center;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 991.98px) {
+        .hero-carousel .carousel-item {
+            height: 350px;
+        }
+        
+        .hero-carousel .carousel-caption h1 {
+            font-size: 2rem;
+        }
+        
+        .featured-book-image {
+            min-height: 300px;
+        }
+    }
+    
+    @media (max-width: 767.98px) {
+        .hero-carousel .carousel-item {
+            height: 300px;
+        }
+        
+        .hero-carousel .carousel-caption {
+            text-align: center;
+            left: 5%;
+            right: 5%;
+        }
+        
+        .hero-carousel .carousel-caption h1 {
+            font-size: 1.75rem;
+        }
+        
+        .hero-carousel .carousel-caption p {
+            font-size: 1rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .section-title {
+            font-size: 1.75rem;
+        }
+    }
+    
+    /* Audio badge */
+    .audio-badge {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background-color: #2575fc;
+        color: white;
+        font-size: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .audio-badge i {
+        font-size: 0.8rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Carousel - Full Width, Reduced Height -->
+<div class="hero-carousel-container">
+    <div id="heroCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        </div>
+        <div class="carousel-inner">
+            <div class="carousel-item active" style="background-image: url('https://images.unsplash.com/photo-1519791883288-dc8bd696e667?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1200&q=80');">
+                <div class="container">
+                    <div class="carousel-caption">
+                        <h1>Daily Spiritual Nourishment</h1>
+                        <p>Start your day with Morning Dose devotionals for spiritual growth and inspiration.</p>
+                        <a href="{% url 'morning_dose_today' %}" class="btn btn-primary">Read Today's Devotional</a>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item" style="background-image: url('static/images/resisted.jpg');">
+                <div class="container">
+                    <div class="carousel-caption">
+                        <h1>Explore My Books</h1>
+                        <p>Discover books that will transform your spiritual journey and deepen your faith.</p>
+                        <a href="{% url 'book_list' %}" class="btn btn-primary">Browse Books</a>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1501504905252-473c47e087f8?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1200&q=80');">
+                <div class="container">
+                    <div class="carousel-caption">
+                        <h1>Join Our Community</h1>
+                        <p>Connect with like-minded believers and grow together in faith and purpose.</p>
+                        <a href="{% url 'contact' %}" class="btn btn-primary">Get In Touch</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+</div>
+
+<!-- Today's Morning Dose Section -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Today's Morning Dose</h2>
+        <div class="row">
+            <div class="col-lg-8 mb-4 mb-lg-0">
+                {% if today_dose %}
+                    <div class="devotional-card card">
+                        <div class="card-body">
+                            <h3 class="h4 mb-3">{{ today_dose.title }}</h3>
+                            <p class="devotional-verse">{{ today_dose.daily_verse }}</p>
+                            <p class="mb-4">{{ today_dose.body|safe|truncatewords:30 }}</p>
+                            <div class="d-flex align-items-center gap-3">
+                                <a href="{% url 'morning_dose_detail' today_dose.id %}" class="btn btn-primary">Read Full Devotional</a>
+                                {% if today_dose.has_audio %}
+                                    <a href="{% url 'morning_dose_detail' today_dose.id %}#audio-player" class="btn btn-outline-primary">
+                                        <i class="fas fa-headphones me-2"></i> Listen
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="devotional-card card">
+                        <div class="card-body">
+                            <h3 class="h4 mb-3">Daily Scripture</h3>
+                            <p class="devotional-verse">Psalm 118:24 - "This is the day the Lord has made; We will rejoice and be glad in it."</p>
+                            <p class="mb-4">Today's devotional is not available yet. Please check back later.</p>
+                            <a href="{% url 'morning_dose_list' %}" class="btn btn-primary">Browse All Devotionals</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-lg-4">
+                <div class="devotional-card card">
+                    <div class="card-body">
+                        <h3 class="h5 mb-3">Daily Prayer</h3>
+                        <p>Heavenly Father, thank You for this new day and the opportunities it brings. Guide my steps, fill me with Your wisdom, and help me to be a light in this world. In Jesus' name, Amen.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Book Section -->
+<section class="section" style="background-color: #f8f9fa;">
+    <div class="container">
+        <h2 class="section-title">Featured Book</h2>
+        <div class="featured-book">
+            <div class="row g-0">
+                <div class="col-md-7 featured-book-content">
+                    {% if featured_books and not category_slug %}
+                        <h3 class="h3 mb-3">{{ book.title }}</h3>
+                        <p class="lead mb-3">{{ book.subtitle }}</p>
+                        <p class="mb-4">{{ book.description|truncatewords:50 }}</p>
+                        <p class="book-price">${{ book.price }}</p>
+                        <div class="d-flex gap-2">
+                            <a href="{{ book.get_absolute_url }}" class="btn btn-primary">Learn More</a>
+                            <form method="post" action="{% url 'add_to_cart' featured_book.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-primary">
+                                    <i class="fas fa-shopping-cart me-2"></i> Add to Cart
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <h3 class="h3 mb-3">The Silent Departure</h3>
+                        <p class="lead mb-3">Discover how a co-labourer can exit the faith quietly</p>
+                        <p class="mb-4">In this transformative book, discover how to align your life with God's divine purpose and unlock your full potential. Learn practical steps to identify your calling and live a life of meaning and impact.</p>
+                        <p class="book-price">#2,500.00</p>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'book_list' %}" class="btn btn-primary">Browse Books</a>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-5">
+                    {% if featured_book and featured_book.cover_image %}
+                        <div class="featured-book-image" style="background-image: url('static/images/silent_departure.jpg');"></div>
+                    {% else %}
+                        <div class="featured-book-image" style="background-image: url('static/images/silent_departure.jpg');"></div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Morning Dose Section -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Recent Devotionals</h2>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+            {% if recent_doses %}
+                {% for dose in recent_doses %}
+                    <div class="col">
+                        <div class="simple-card card">
+                            <div class="position-relative">
+                                {% if dose.featured_image %}
+                                    <img src="{{ dose.featured_image.url }}" class="card-img-top" alt="{{ dose.title }}">
+                                {% else %}
+                                    <img src="https://images.unsplash.com/photo-1519791883288-dc8bd696e667?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1200&q=80" class="card-img-top" alt="{{ dose.title }}">
+                                {% endif %}
+                                <span class="date-badge">{{ dose.created_at|date:"M d, Y" }}</span>
+                                {% if dose.has_audio %}
+                                <span class="audio-badge">
+                                    <i class="fas fa-headphones"></i> Audio
+                                </span>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ dose.title }}</h5>
+                                <p class="text-primary fw-bold">{{ dose.bible_passage }}</p>
+                                <p class="card-text">{{ dose.daily_verse|truncatechars:100 }}</p>
+                            </div>
+                            <div class="card-footer">
+                                <a href="{% url 'morning_dose_detail' dose.id %}" class="btn btn-sm btn-outline-primary">Read More</a>
+                                {% if dose.has_audio %}
+                                <a href="{% url 'morning_dose_detail' dose.id %}#audio-player" class="btn btn-sm btn-outline-secondary ms-2">
+                                    <i class="fas fa-play me-1"></i> Listen
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                {% for i in "123"|make_list %}
+                    <div class="col">
+                        <div class="simple-card card">
+                            <div class="position-relative">
+                                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="Morning Devotional">
+                                <span class="date-badge">Apr {{ forloop.counter|add:25 }}, 2025</span>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">Speaking by Faith</h5>
+                                <p class="text-primary fw-bold">Hebrews 11:1-6</p>
+                                <p class="card-text">"Now faith is the substance of things hoped for, the evidence of things not seen."</p>
+                            </div>
+                            <div class="card-footer">
+                                <a href="{% url 'morning_dose_list' %}" class="btn btn-sm btn-outline-primary">Read More</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        <div class="text-center">
+            <a href="{% url 'morning_dose_list' %}" class="btn btn-outline-primary">View All Devotionals</a>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonial Section -->
+<section class="testimonial-section">
+    <div class="container">
+        <h2 class="section-title">Testimonies</h2>
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            {% if testimonials %}
+                {% for testimony in testimonials %}
+                    <div class="col">
+                        <div class="testimonial-card">
+                            <p class="testimonial-quote">{{ testimony.content|truncatechars:150 }}</p>
+                            <p class="testimonial-author mb-0">- {{ testimony.name }}</p>
+                            <span class="badge bg-primary mt-2">{{ testimony.get_category_display }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="col">
+                    <div class="testimonial-card">
+                        <p class="testimonial-quote">Pastor Kay's morning devotionals have transformed my daily spiritual routine. I now start each day with renewed purpose and clarity.</p>
+                        <p class="testimonial-author mb-0">- Sarah Johnson</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="testimonial-card">
+                        <p class="testimonial-quote">The Power of Purpose book changed my life. I finally understand my calling and have found the courage to pursue it.</p>
+                        <p class="testimonial-author mb-0">- Michael Thompson</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="testimonial-card">
+                        <p class="testimonial-quote">Pastor Olawale's teachings are practical, insightful, and deeply rooted in scripture. His ministry has been a blessing to our entire family.</p>
+                        <p class="testimonial-author mb-0">- Rebecca Adeyemi</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'testimonials' %}" class="btn btn-outline-primary">
+                <i class="fas fa-comment-dots me-2"></i> View All Testimonials
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Blog Posts Section 
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Recent Blog Posts</h2>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+            {% if recent_posts %}
+                {% for post in recent_posts %}
+                    <div class="col">
+                        <div class="simple-card card">
+                            {% if post.featured_image %}
+                                <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}">
+                            {% else %}
+                                <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="{{ post.title }}">
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title">{{ post.title }}</h5>
+                                <p class="text-muted mb-3">
+                                    <small>
+                                        <i class="fas fa-calendar-alt me-1"></i> {{ post.created_at|date:"M d, Y" }}
+                                        {% if post.category %}
+                                            <span class="mx-2">|</span>
+                                            <i class="fas fa-folder me-1"></i> {{ post.category }}
+                                        {% endif %}
+                                    </small>
+                                </p>
+                                <p class="card-text">{{ post.content|striptags|truncatewords:20 }}</p>
+                            </div>
+                            <div class="card-footer">
+                                <a href="{{ post.get_absolute_url }}" class="btn btn-sm btn-outline-primary">Read More</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                {% for i in "123"|make_list %}
+                    <div class="col">
+                        <div class="simple-card card">
+                            <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="Blog Post">
+                            <div class="card-body">
+                                <h5 class="card-title">Finding Peace in Troubled Times</h5>
+                                <p class="text-muted mb-3">
+                                    <small>
+                                        <i class="fas fa-calendar-alt me-1"></i> Apr {{ forloop.counter|add:25 }}, 2025
+                                        <span class="mx-2">|</span>
+                                        <i class="fas fa-folder me-1"></i> Faith
+                                    </small>
+                                </p>
+                                <p class="card-text">In a world filled with uncertainty and challenges, finding inner peace can seem impossible. However, scripture provides us with guidance on how to maintain tranquility even in the midst of chaos.</p>
+                            </div>
+                            <div class="card-footer">
+                                <a href="{% url 'blog_post_list' %}" class="btn btn-sm btn-outline-primary">Read More</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        <div class="text-center">
+            <a href="{% url 'blog_post_list' %}" class="btn btn-outline-primary">View All Blog Posts</a>
+        </div>
+    </div>
+</section> -->
+
+<!-- Stats Section -->
+<section class="section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3 col-6">
+                <div class="stats-item">
+                    <div class="stats-number">500+</div>
+                    <div class="stats-label">Devotionals</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stats-item">
+                    <div class="stats-number">4+</div>
+                    <div class="stats-label">Books Published</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stats-item">
+                    <div class="stats-number">800+</div>
+                    <div class="stats-label">Readers</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stats-item">
+                    <div class="stats-number">12+</div>
+                    <div class="stats-label">Years of Ministry</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animation for carousel items when they become active
+    document.addEventListener('DOMContentLoaded', function() {
+        var myCarousel = document.getElementById('heroCarousel');
+        myCarousel.addEventListener('slid.bs.carousel', function() {
+            // Reset animation by removing and re-adding classes
+            var activeItem = document.querySelector('.carousel-item.active');
+            var title = activeItem.querySelector('.hero-caption-title');
+            var text = activeItem.querySelector('.hero-caption-text');
+            var btn = activeItem.querySelector('.hero-caption-btn');
+            
+            if (title && text && btn) {
+                title.style.animation = 'none';
+                text.style.animation = 'none';
+                btn.style.animation = 'none';
+                
+                setTimeout(function() {
+                    title.style.animation = 'fadeInUp 0.5s ease forwards';
+                    text.style.animation = 'fadeInUp 0.5s ease forwards 0.2s';
+                    btn.style.animation = 'fadeInUp 0.5s ease forwards 0.4s';
+                }, 10);
+            }
+        });
+    });
+</script>
+{% endblock %}
